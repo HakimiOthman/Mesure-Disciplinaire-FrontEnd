@@ -1,0 +1,112 @@
+<p-toast></p-toast>
+<p-confirmPopup></p-confirmPopup>  
+
+<div class="card flex justify-content-center gap-2">
+    <div class="card-body">    
+        <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+            <ol class="breadcrumb fw-semibold ">
+            <li class="breadcrumb-item"><a href="">Sanctions</a></li>
+            <li class="breadcrumb-item"><a routerLink="/dashboard/sanction-management">Tous les Demandes</a></li>
+            <li class="breadcrumb-item">Nouvelle Demande de Sanction</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between">
+            <h5 class="card-title mb-4 fs-8"><strong class="ps-3 pe-3">Nouvelle Demande de Sanction</strong> 
+            </h5>
+            <button class="btn btn-primary mb-3" ><i class="ti ti-device-floppy fs-6"></i> <span class="px-2 fw-semibold" (click)="confirm($event)" >Enregistrer</span> </button>
+        </div>
+    </div>
+</div>
+
+<form [formGroup]="addSanctionForm">
+  
+    <button id="save" type="submit" class="invisible" (click)="confirm($event)"> Enregistrer </button>
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="card ">
+            <div class="card-body p-4">
+              <div class="mb-3 mb-sm-0">
+                <h5 class="card-title fw-semibold"><i class="ti ti-alert-circle  me-2" style="font-size: 25px;"></i>Sanction</h5>
+              </div>
+              <div class="row align-items-center">
+                <div class="mb-3 col-lg-12">
+                  <label for="exampleInputEmail1" class="form-label">Employé</label>
+                  <p-autoComplete styleClass="w-100"  [(ngModel)]="selectedEmployee"
+                    formControlName="employee"   inputStyleClass="form-control rounded-start-2 "
+                    [suggestions]="filtredEmployees" (completeMethod)="filterEmployee($event)" 
+                    field="id"  [dropdown]="true" >
+                    <ng-template let-employee pTemplate="item"  >
+                      <div class="d-flex align-items-center gap-2">
+                        <img *ngIf="! employee.photo" src='https://localhost:7155/Profiles/user-1.jpg' class="rounded-circle" style="width: 60px; object-fit: cover !important;" alt="Avatar" />
+                        <img *ngIf="employee.photo" [src]="'https://localhost:7155/' + employee.photo"  class="rounded-circle" style="width: 60px; height: 60px;  object-fit: cover !important;" alt="Avatar" />
+                        <div>
+                          <h5 class="card-title">{{employee.last_Name + " " + employee.first_Name}} </h5>
+                          <h6 class="card-subtitle mb-2 text-muted">{{ employee.id }}</h6>
+                        </div>
+                      </div>
+  
+                    </ng-template>
+                  </p-autoComplete>
+                  <p class="text-danger fw-bold ms-3">
+                    <span *ngIf="addSanctionForm.controls['employee'].hasError('required') && addSanctionForm.controls['employee'].touched">Employé requis</span>
+                  </p> 
+                </div>
+              </div>
+              <div class="row">
+                <div class="mb-3" [ngClass]="{'col-lg-7': isNewFault}" >
+                  <label for="exampleInputEmail1" class="form-label">Faute</label>
+                  <p-autoComplete (onFocus)="onFocus()" (onBlur)="onBlur()"  
+                      styleClass="w-100"  [(ngModel)]="selectedFault" 
+                      formControlName="faultTitle" inputStyleClass="form-control rounded-start-2"
+                      [suggestions]="filtredFaults" (completeMethod)="filterFaults($event)" 
+                      field="title"  [dropdown]="true">
+                    <ng-template let-fault pTemplate="item">
+                      <div class="d-flex flex-column">
+                        <span class="card-title">{{fault.title}}</span>
+                      </div>
+                    </ng-template>
+                  </p-autoComplete>
+                  <p class="text-danger fw-bold ms-3">
+                    <span *ngIf="addSanctionForm.controls['faultTitle'].hasError('required') && addSanctionForm.controls['faultTitle'].touched">La faute est requise</span>
+                  </p>
+                </div>
+                <div class="mb-3 col-lg-5" *ngIf="isNewFault">
+                  <label for="exampleInputEmail1" class="form-label">Faute en arabe</label>
+                  <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="faultTitleAr" >
+                  <p class="text-danger fw-bold ms-3">
+                    <span *ngIf="addSanctionForm.controls['faultTitleAr'].hasError('required') && addSanctionForm.controls['faultTitleAr'].touched">Faute en arabe est requise</span>
+                  </p>
+                </div>
+
+              </div>
+
+              <div class="mb-3 mb-sm-0">
+                <h5 class="card-title fw-semibold"><i class="ti  ti-caret-down me-2" style="font-size: 25px;"></i>Détails</h5>
+              </div>
+              <div class="row align-items-center">
+                  <div class="mb-3 col-md-8 col-lg-12">
+                    <label for="exampleInputEmail1" class="form-label">Description</label>
+                    <textarea  type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="sanctionDescription"></textarea>
+                    <p class="text-danger fw-bold ms-3">
+                      <span *ngIf="addSanctionForm.controls['sanctionDescription'].hasError('required') && addSanctionForm.controls['sanctionDescription'].touched">La description de la sanction est requise</span>
+                    </p>
+                  
+                  </div>
+                  <div class="mb-3 col-md-4 col-lg-12">
+                    <label for="exampleInputEmail1" class="form-label">Date </label>
+                    <input type="date" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="sanctionDate" required>                                          
+                  </div>
+              </div>
+                <file-pond
+                    #myPond
+                    [options]="pondOptions"
+                    [files]="pondFiles"
+                    (onaddfile)="pondHandleAddFile($event)"
+                    >
+                </file-pond>
+            </div>
+          </div>
+        </div>
+      </div>
+              
+  </form>

@@ -1,0 +1,298 @@
+<div class="row text-center">
+  <div class="col-md-4">
+    <div class="btn-group">
+      <div
+        class="btn btn-primary"
+        mwlCalendarPreviousView
+        [view]="view"
+        [(viewDate)]="viewDate"
+        (viewDateChange)="closeOpenMonthViewDay()"
+      >
+        Previous
+      </div>
+      <div
+        class="btn btn-outline-primary"
+        mwlCalendarToday
+        [(viewDate)]="viewDate"
+      >
+        Today
+      </div>
+      <div
+        class="btn btn-primary"
+        mwlCalendarNextView
+        [view]="view"
+        [(viewDate)]="viewDate"
+        (viewDateChange)="closeOpenMonthViewDay()"
+      >
+        Next
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <h3>{{ viewDate | calendarDate:(view + 'ViewTitle'):'en' }}</h3>
+  </div>
+  <div class="col-md-4">
+    <div class="btn-group">
+      <div
+        class="btn btn-primary"
+        (click)="setView(CalendarView.Month)"
+        [class.active]="view === CalendarView.Month"
+      >
+        Month
+      </div>
+      <div
+        class="btn btn-primary"
+        (click)="setView(CalendarView.Week)"
+        [class.active]="view === CalendarView.Week"
+      >
+        Week
+      </div>
+      <div
+        class="btn btn-primary"
+        (click)="setView(CalendarView.Day)"
+        [class.active]="view === CalendarView.Day"
+      >
+        Day
+      </div>
+    </div>
+  </div>
+</div>
+<br />
+<div [ngSwitch]="view">
+  <mwl-calendar-month-view
+    *ngSwitchCase="CalendarView.Month"
+    [viewDate]="viewDate"
+    [events]="events"
+    [refresh]="refresh"
+    [activeDayIsOpen]="activeDayIsOpen"
+    (dayClicked)="dayClicked($event.day)"
+    (eventClicked)="handleEvent('Clicked', $event.event)"
+    (eventTimesChanged)="eventTimesChanged($event)"
+  >
+  </mwl-calendar-month-view>
+  
+  <mwl-calendar-week-view
+    *ngSwitchCase="CalendarView.Week"
+    [viewDate]="viewDate"
+    [events]="events"
+    [refresh]="refresh"
+    (eventClicked)="handleEvent('Clicked', $event.event)"
+    (eventTimesChanged)="eventTimesChanged($event)"
+  >
+  </mwl-calendar-week-view>
+  <mwl-calendar-day-view
+    *ngSwitchCase="CalendarView.Day"
+    [viewDate]="viewDate"
+    [events]="events"
+    [refresh]="refresh"
+    (eventClicked)="handleEvent('Clicked', $event.event)"
+    (eventTimesChanged)="eventTimesChanged($event)"
+  >
+  </mwl-calendar-day-view>
+</div>
+
+
+<br /><br /><br />
+<!--
+<h3>
+  Edit events
+  <button class="btn btn-primary float-end" (click)="addEvent()">
+    Add new
+  </button>
+  <div class="clearfix"></div>
+</h3>
+
+ <div class="table-responsive">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Primary color</th>
+        <th>Secondary + text color</th>
+        <th>Starts at</th>
+        <th>Ends at</th>
+        <th>Remove</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let event of events">
+        <td>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="event.title"
+            (keyup)="refresh.next()"
+          />
+        </td>
+        <td>
+          <input *ngIf="event.color"
+            type="color"
+            [(ngModel)]="event.color.primary"
+            (change)="refresh.next()"
+          />
+        </td>
+        <td>
+          <input  *ngIf="event.color"
+            type="color"
+            [(ngModel)]="event.color.secondary"
+            (change)="refresh.next()"
+          />
+          <input *ngIf="event.color"
+            type="color"
+            [ngModel]="event.color.secondaryText ?? '#1e90ff'"
+            (ngModelChange)="event.color.secondaryText = $event"
+            (change)="refresh.next()"
+          />
+        </td>
+        <td>
+          <input
+            class="form-control"
+            type="text"
+            mwlFlatpickr
+            [(ngModel)]="event.start"
+            (ngModelChange)="refresh.next()"
+            [altInput]="true"
+            [convertModelValue]="true"
+            [enableTime]="true"
+            dateFormat="Y-m-dTH:i"
+            altFormat="F j, Y H:i"
+            placeholder="Not set"
+          />
+        </td>
+        <td>
+          <input
+            class="form-control"
+            type="text"
+            mwlFlatpickr
+            [(ngModel)]="event.end"
+            (ngModelChange)="refresh.next()"
+            [altInput]="true"
+            [convertModelValue]="true"
+            [enableTime]="true"
+            dateFormat="Y-m-dTH:i"
+            altFormat="F j, Y H:i"
+            placeholder="Not set"
+          />
+        </td>
+        <td>
+          <button class="btn btn-danger" (click)="deleteEvent(event)">
+            Delete
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div> -->
+
+<!-- <ng-template #modalContent let-close="close">
+  <div class="modal-header">
+    <h5 class="modal-title">Event action occurred</h5>
+    <button type="button" class="close" (click)="close()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div>
+      Action:
+      <pre>{{ modalData?.action }}</pre>
+    </div>
+    <div>
+      Event:
+      <pre>{{ modalData?.event | json }}</pre>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="close()">
+      OK
+    </button>
+  </div>
+</ng-template> -->
+
+
+<p-dialog header="Validation de la demande" [modal]="true" [(visible)]="visible" [style]="{ width: '90%' }">
+    <!-- <div class="row"> -->
+        <!--Personnal infos-->
+        <!-- <div class="d-flex align-items-strech">
+          <div class="mt-4 w-100">
+              <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+                <div class="mb-3 mb-sm-0">
+                  <h5 class="card-title fw-semibold"><i class="ti ti-clipboard-text me-2" style="font-size: 25px;"></i>Données du rapport</h5>
+                </div>
+              </div>
+              <div class="d-flex  align-items-strech row">
+                <div class="mb-3 col-md-6">
+                    <label for="exampleInputEmail1" class="form-label">Fautif</label> <span *ngIf="notOkey==true && reportData.employee ==''" class="text-danger  fs-6  fw-bold">*</span>
+                    <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" [(ngModel)]="reportData.employee">
+                    
+                </div>
+                <div class="mb-3 col-md-6">
+                    <label for="exampleInputEmail1" class="form-label">Représantant TE Connectivity</label> <span *ngIf="notOkey==true && reportData.representantTE ==''" class="text-danger  fs-6  fw-bold">*</span>
+                    <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" [(ngModel)]="reportData.representantTE">                  
+                    <p class="text-danger  fs-6  fw-bold fw-bold ms-3"> -->
+                      <!-- <span *ngIf="addEmployeeForm.controls['first_Name'].hasError('required') && addEmployeeForm.controls['first_Name'].touched">Prénom requis</span>
+                      <span *ngIf="addEmployeeForm.controls['first_Name'].hasError('pattern') && addEmployeeForm.controls['first_Name'].touched">Le prénom ne doit pas contenir des chiffres ou des symboles</span> -->
+                    <!-- </p>
+                </div>
+              </div>
+              <div class="d-flex  align-items-strech row">
+                <div class="mb-3 col-md-4">
+                  <label for="exampleInputEmail1" class="form-label">Date de la réunion</label> <br>
+                  <p-calendar inputId="calendar-24h" [showTime]="true"  [(ngModel)]="reportData.datetimeMeeting" [showTime]="true" styleClass="w-100" inputStyleClass="form-control rounded-start-2" hourFormat="24" appendTo="body" />
+                </div>
+                <div class="mb-3 col-md-8">
+                    <label for="exampleInputEmail1" class="form-label">Faute</label> <span *ngIf="notOkey==true && reportData.titleAr ==''" class="text-danger  fs-6  fw-bold">*</span>
+                    <input type="tel" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp"  [(ngModel)]="reportData.titleAr">
+                    <p class="text-danger  fs-6  fw-bold fw-bold ms-3"> -->
+                      <!-- <span *ngIf="addEmployeeForm.controls['tel'].hasError('required') && addEmployeeForm.controls['tel'].touched">Nom requis</span> -->
+                    <!-- </p>
+                  </div>
+                
+              </div>
+
+              <div class="mb-3">
+                <label for="exampleInputEmail1" class="form-label">Déclarations</label> <span *ngIf="notOkey==true && reportData.statment ==''" class="text-danger  fs-6  fw-bold">*</span>
+                <textarea _ngcontent-dvs-c142="" type="email" id="exampleInputEmail1" aria-describedby="emailHelp" class="form-control ng-pristine ng-invalid ng-touched" ng-reflect-name="sanctionDescription" [(ngModel)]="reportData.statment"></textarea>
+                
+                <p class="text-danger  fs-6  fw-bold fw-bold ms-3"> -->
+                  <!-- <span *ngIf="addEmployeeForm.controls['address'].hasError('required') && addEmployeeForm.controls['address'].touched">Adresse requise</span> -->
+                <!-- </p>
+              </div>
+              
+            </div>
+          </div>
+        </div> 
+        <div class="w-100 d-flex justify-content-center">
+          <button class="btn btn-primary m-4" (click)="initializeReport()"><i class="ti ti-clipboard-text fs-6"></i> <span class="px-2 fw-semibold" >Génerer rapport </span> </button>
+        </div>-->
+
+        <div class="card mt-3">
+          <div class="card-body">
+              <div class=" align-items-center ">
+                <p-steps [model]="items" [readonly]="false" [(activeIndex)]="activeIndex" />
+              </div>
+            </div>
+        </div>
+        <div style="margin-bottom: 80px !important;">
+          <router-outlet></router-outlet>
+        </div>
+        <nav class="custom-nav navbar navbar-expand">
+          <div class="navbar-nav">
+              <a *ngIf="! isProcessed" class="nav-link " (click)="previousStep()"  style="width: 150px !important; ">
+                  <i  class="ti ti-x  fw-semibold" style="font-size: 25px;"></i><span class="fs-5 ms-2  "> Refuser</span>
+                </a>
+            <a class="nav-link " (click)="previousStep()" *ngIf="activeIndex != 0" style="width: 150px !important; ">
+              <i class="ti ti-chevron-left  fw-semibold" style="font-size: 25px;"></i><span class="fs-5 ms-2  "> Précedent</span>
+            </a>
+            <a class="nav-link" (click)="nextStep()" *ngIf="activeIndex != 2" style="width: 150px !important;">
+              <i class="ti ti-chevron-right  fw-semibold" style="font-size: 25px;"></i><span class="fs-5 ms-2 "> Suivant</span>
+            </a>
+            <a class="nav-link" *ngIf="activeIndex == 2 && !isProcessed  " (click)="nextStep()" style="width: 150px !important;">
+              <i class="ti ti-check   fw-semibold" style="font-size: 25px;" ></i>
+              <span class="fs-5 ms-2 ">Valider</span> 
+            </a>
+          </div>
+        </nav>
+  
+
+</p-dialog>

@@ -1,0 +1,275 @@
+
+<p-toast />
+<p-confirmPopup />
+
+<p-dialog 
+    header="Header" 
+    [(visible)]="visible" 
+    [modal]="true" 
+    [style]="{ width: '25rem' }">
+        <ng-template pTemplate="header">
+            <h3 class="inline-flex align-items-center justify-content-center gap-2">
+              <i class="ti ti-note fs-6"></i>  
+              <span class="font-bold white-space-nowrap">
+                    Ajouter une note
+              </span>
+            </h3>
+        </ng-template>
+        <div class="flex align-items-center gap-3 my-3">
+          <textarea [(ngModel)]="note" type="email" id="exampleInputEmail1" aria-describedby="emailHelp" class="form-control ng-pristine ng-invalid ng-touched mt-2" ng-reflect-name="sanctionDescription"></textarea>
+          <span class="p-text-secondary ">Facultative : Vous pouvez ajouter une justification à votre décision.</span>
+        </div>
+        <ng-template pTemplate="footer">
+          <button type="button" class="btn btn-primary" (click)="sendwithNote()">Envoyer</button>
+          <button type="button" class="btn btn-outline-primary" (click)="sendwithoutNote()">Annuler</button>
+        </ng-template>
+</p-dialog>
+
+<div class="row mt-3">
+    <!--first column-->
+    <div class="col-lg-8 ">
+        <div class="row d-flex">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-strech">
+                    <div class="card w-100">
+                      <div class="card-body" style="height: 400px !important;  overflow: auto;">
+                        <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+                          <div class="mb-3 mb-sm-0">
+                            <h5 class="card-title fw-semibold"><i class="ti ti-current-location me-2" style="font-size: 25px;"></i>Employé fautif</h5>
+                          </div>
+                        </div>
+                        <!--content here -->  
+                        <div class=" text-center">
+                            <img *ngIf="sanction.employee.photo" [src]="'https://localhost:7155/'+sanction.employee.photo" class="card-img-top rounded-0" alt="..." style="width: 160px !important;">
+                            <img *ngIf="! sanction.employee.photo" src="https://localhost:7155/Profiles/user-1.jpg" class="card-img-top rounded-0" alt="..." style="width: 160px !important;">                            
+                        </div>
+                        <div class="text-center">
+                            <label class="form-label mb-0"> {{sanction.employee.last_Name + " " + sanction.employee.first_Name }} </label>
+                            <p class="card-text mb-1"><strong >{{ sanction.employee.position }}</strong>  <br>
+                                {{ sanction.employeeId  }}
+                            </p>
+                            <button type="button" class="btn btn-outline-primary m-1">Plus de details </button>
+                        </div>
+                        
+                      </div>
+                    </div>
+                  </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="d-flex align-items-strech ">
+                    <div class="card w-100">
+                      <div class="card-body" style="height: 400px !important;  overflow: auto;">
+                        <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+                          <div class="mb-3 mb-sm-0">
+                            <h5 class="card-title fw-semibold"><i class="ti ti-alert-octagon me-2" style="font-size: 25px;"></i>Faute</h5>
+                          </div>
+                        </div>
+                        <!--content here -->  
+                        <div >
+                            <p><strong class="mx-2">Faute : </strong> {{ sanction.fault.title }}</p>
+                            <p><strong class="mx-2">Type de faute : </strong> {{ sanction.fault.type }} </p>
+                            <p><strong class="mx-2">Statut de faute : </strong> {{ sanction.fault.isValidated }} </p>
+                            <p><strong class="mx-2">Description : </strong> {{ sanction.description }} </p>
+    
+                        </div>
+                        
+                      </div>
+                    </div>
+                  </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="d-flex align-items-strech">
+                    <div class="card w-100">
+                      <div class="card-body">
+                        <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+                          <div class="mb-3 mb-sm-0">
+                            <h5 class="card-title fw-semibold"><i class="ti ti-paperclip  me-2" style="font-size: 25px;"></i>Pièces jointes </h5>
+                        </div>
+                        </div>
+                        <!--content here -->  
+                        <p-carousel 
+                            *ngIf="attachments.length > 0"
+                            [value]="attachments" 
+                            [numVisible]="1" 
+                            [numScroll]="1" 
+                            orientation="horizental" 
+                            verticalViewPortHeight="360px">
+                            <ng-template let-att pTemplate="item" class="h-100">
+                            <div class="border-1 surface-border border-round m-2 p-3 h-100">
+                                <div class="mb-3 h-100">
+                                  <div class="d-flex justify-content-center h-100">
+                                      <div *ngIf="att.type === 'img'" class="d-flex justify-content-center w-100 h-100">
+                                        <img 
+                                            [src]="'https://localhost:7155/'+att.path" 
+                                            [alt]="att" 
+                                            class="w-full border-round" 
+                                            style="width: 350px;"
+                                            />
+                                      </div>
+                                      <div *ngIf="att.type === 'video'" class="d-flex justify-content-center w-100 h-100">
+                                        <video controls [src]="'https://localhost:7155/'+att.path" >
+                                        </video> 
+                                      </div>
+
+                                      <div *ngIf="att.type === 'pdf'" class="w-100 h-100">
+                                        <ngx-extended-pdf-viewer  [src]="'https://localhost:7155/'+att.path" >
+                                        </ngx-extended-pdf-viewer>
+                                      </div>
+                                      <div *ngIf="att.type === 'other'" class="d-flex justify-content-center w-100 h-100 align-items-center" style="height: 100% !important;">
+                                        <p-messages 
+                                          [(value)]="messages" 
+                                          [enableService]="false" 
+                                          [closable]="false" />
+                                      </div>
+                                      
+                                  </div>
+                                  
+                                </div>
+                                
+                            </div>
+                            </ng-template>
+                        </p-carousel>
+                        <div *ngIf="attachments.length == 0" class="d-flex justify-content-center">
+                          <span class="text-muted fw-semibold">Aucune piece jointe</span>                        
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+            </div>
+        </div>
+    </div>
+    <!--second column-->
+    <div class="col-lg-4">
+      <div class="row d-flex justify-content-center">
+        
+        <div class="col-lg-12">
+          <!-- Professional infos -->
+          <div class="card overflow-hidden">
+            <div class="card-body p-4">
+              <div class="mb-3 mb-sm-0">
+                <h5 class="card-title fw-semibold"><i class="ti ti-brand-telegram  me-2" style="font-size: 25px;"></i>Demandée par </h5>
+              </div>
+              <div class="row align-items-center">
+                  <!-- Content here -->
+                  <div class="d-flex ms-2 mt-2">
+                    <img *ngIf="sanction.requester.photo" [src]="'https://localhost:7155/'+sanction.requester.photo" class="rounded-circle img-fluid w-25" style="width: 100px !important; height: 100px !important; object-fit: cover !important;">
+                    <img *ngIf="! sanction.requester.photo" src="https://localhost:7155/Profiles/user-1.jpg" class="rounded-circle img-fluid w-25" style="width: 100px !important; height: 100px !important; object-fit: cover !important;">                            
+
+                    <div class="ms-2">
+                        <label class="form-label mb-0"> {{sanction.requester.last_Name + " " + sanction.requester.first_Name }} </label>
+                        <p class="card-text"><strong class="ms-1">{{ sanction.requester.position }}</strong>  <br>
+                            {{ sanction.requesterId }}
+                        </p>
+                        
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-12">
+          <!-- Monthly Earnings -->
+          <div class="card">
+            <div class="card-body">
+              <div class="row align-items-start">
+                    <div class="mb-3 mb-sm-0">
+                      <h5 class="card-title fw-semibold"><i class="ti ti-loader  me-2" style="font-size: 25px;"></i>Proccés</h5>
+                    </div>                        
+                    <!--Content here -->
+                    <div class="my-2">
+                        <ul class="timeline-widget mb-0 position-relative mb-n5 ">
+                            <li class="timeline-item d-flex position-relative overflow-hidden ">
+                              <div class="timeline-time text-dark flex-shrink-0 text-end  mt-n1">
+                                <span class="fw-semibold ">{{ getDateOrTime(sanction.request_Date, 'time') }}</span><br>
+                                <span class="fs-3">{{ getDateOrTime(sanction.request_Date, 'date') }}</span>
+                              </div>
+                              <div class="timeline-badge-wrap d-flex flex-column align-items-center">
+                                  <span class="timeline-badge border-2 border flex-shrink-0 my-8 start-point"></span>
+                                  <span class="timeline-badge-border d-block flex-shrink-0"></span>
+                              </div>
+                              <div class="timeline-desc fs-3 text-dark mt-n1">Demandé par <span class="fw-semibold">{{ sanction.requester.last_Name + " " + sanction.requester.first_Name}}</span></div>
+                            </li>
+                            
+                            <li  *ngFor="let st of sanction.statuses" class="timeline-item d-flex position-relative overflow-hidden">
+                            <div class="timeline-time text-dark flex-shrink-0 text-end">
+                              <span class="fw-semibold ">{{ getDateOrTime(st.date , 'time') }}</span><br>
+                              <span class="fs-3">{{ getDateOrTime(st.date, 'date') }}</span>
+                            </div>
+                            <div class="timeline-badge-wrap d-flex flex-column align-items-center">
+                                <span class="timeline-badge border-2 border flex-shrink-0 my-8" [ngClass]="
+                                {
+                                  'border-success': st.status == true,
+                                  'border-danger': st.status == false,
+                                  'border-warning': st.status == null
+                                }
+                                "></span>
+                                <span class="timeline-badge-border d-block flex-shrink-0"></span>
+                            </div>
+                            <div class="timeline-desc fs-3 text-dark mt-n1">
+                              <span *ngIf="st.status== true"class="fw-semibold text-success"> Validée par </span> 
+                              <span *ngIf="st.status== false"class="fw-semibold text-danger"> Refusée par </span> 
+                              <span *ngIf="st.status== null"class="fw-semibold text-success"> Manquée par </span> 
+                              par 
+                              <span class="fw-semibold"> {{ st.validator.last_Name + " "  +  st.validator.first_Name }}</span>
+
+                            </div>
+                            </li>
+                            <!--if true the request has been approuved by the superior HR-->
+                            <li *ngIf="sanction.validate == true" class="timeline-item d-flex position-relative overflow-hidden " style="color: green;">
+                              <div class="timeline-time text-dark flex-shrink-0 text-end  mt-n1">
+                              </div>
+                              <div class="timeline-badge-wrap d-flex flex-column align-items-center">
+                                  <i class="ti ti-circle-check fs-8 end-point" ></i>
+                              </div>
+                              <div class="fs-3 text-dark mt-1"><span class="fw-semibold"> Approuvée</span></div>
+                            </li>
+                            <!--false means the request has been refused by the superior HR-->
+                            <li *ngIf="sanction.validate == false" class="timeline-item d-flex position-relative overflow-hidden" style="color: rgb(171, 2, 2);">
+                              <div class="timeline-time text-dark flex-shrink-0 text-end  mt-n1">
+                              </div>
+                              <div class="timeline-badge-wrap d-flex flex-column align-items-center">
+                                  <i class="ti ti-circle-x fs-8 end-point" ></i>
+                              </div>
+                              <div class="fs-3 text-dark mt-1"><span class="fw-semibold"> Refusée</span></div>
+                            </li>
+                            <!--null refers that the request still processing and it didn't get to superior-->
+                            <li *ngIf="sanction.validate == null" class="timeline-item d-flex position-relative overflow-hidden" style="color: orange;" >
+                              <div class="timeline-time text-dark flex-shrink-0 text-end  mt-n1">
+                              </div>
+                              <div class="timeline-badge-wrap d-flex flex-column align-items-center">
+                                  <i class="ti ti-circle-dotted fs-8 end-point" ></i>
+
+                              </div>
+                              <div class="fs-3 text-dark mt-1"><span class="fw-semibold">En cours . . .</span></div>
+                            </li>
+
+                        </ul>
+                    </div>
+                    <div class="mt-5">
+                        <p-progressBar class="mb-0" [value]="getProgrss(sanction.validationLevel )" [showValue]="false" [style]="{ height: '7px', width:'92%' }"></p-progressBar>
+                        <div class="w-100 d-flex flex-row-reverse">
+                            <strong class="me-4"> {{ getProgrss(sanction.validationLevel) }}%  </strong>
+                        </div>
+                    </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div *ngIf="!isProcessed" class=" reaction d-flex justify-content-center mb-3">
+      <button class="me-2 btn bg-transparent border mb-3"
+        style="color: #00cc44 !important;" 
+        (click)="confirm($event)"
+        ><i class="ti ti-circle-check fs-6"></i> <span class="px-2 fw-semibold">Valider</span> </button>
+      <button class="ms-2 btn bg-transparent border mb-3"
+        style="color: #ff3f3f !important;"  
+        (click)="refuse($event)"
+      ><i class="ti ti-circle-x fs-6"></i> <span class="px-2 fw-semibold">Refuser</span> </button>
+    </div>
+  </div>   
+
+ 

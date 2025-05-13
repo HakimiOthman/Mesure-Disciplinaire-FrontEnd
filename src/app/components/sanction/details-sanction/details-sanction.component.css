@@ -1,0 +1,34 @@
+.reaction button:hover {
+    background-color: #f7f7f7 !important;
+    border-color: #e0e3e4 !important;
+}
+
+.start-point{
+    border-color: #dcf !important;
+    background-color: #c6aaff !important;
+}
+
+.end-point{
+    position: relative;
+    right: 8.5px;
+}
+.custom-carousel {
+    height: 60vh  !important;
+    width: 35vw !important;
+}
+
+.custom-carousel .p-carousel-container {
+    height: 70%;
+}
+
+.custom-carousel .p-carousel-item {
+    height: 70%;
+}
+
+.custom-carousel img,
+.custom-carousel video,
+.custom-carousel ngx-extended-pdf-viewer {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+}

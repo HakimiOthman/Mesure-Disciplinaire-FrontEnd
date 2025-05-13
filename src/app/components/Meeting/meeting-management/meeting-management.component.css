@@ -1,0 +1,18 @@
+.custom-nav {
+    height: 60px;
+    position: fixed;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(253, 126, 20, 0.6);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .custom-nav .nav-link {
+    color: #fff;
+    padding: 10px 15px;
+  }
+  .custom-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+  }

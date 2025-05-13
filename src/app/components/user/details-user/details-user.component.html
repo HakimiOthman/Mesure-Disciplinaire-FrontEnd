@@ -1,0 +1,71 @@
+
+<p-dialog (visible)="true" (modal)="true">  
+  <p-header>  
+    
+  </p-header>
+</p-dialog>
+<!-- Modal -->
+
+
+
+  <!-- 
+    <div class="modal fade" id="exampleModal3" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Confirmation de la verification du compte</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+          
+        </button>
+      </div>
+      <div class="modal-body ">Voulez vous vraiment verifier le compte de {{user?.last_Name + " " + user?.first_Name}} ?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn border" id="close" data-bs-dismiss="modal">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="verifyAccount()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    <div class="modal-content">
+        <div class="card mb-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-center">
+              <p-badge [value]="profiles[profile]?.value" badgeSize="large" [severity]="profiles[profile]?.color" class="" />
+            </div>
+            <div class="row d-flex flex-wrap">
+              <div class="col-lg-6">
+                <div class="d-sm-flex d-block align-items-center ">
+                  <div class="mb-3 mb-sm-0  ms-4">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-user me-2" style="font-size: 25px;"></i>Informations Personnelles</h5>
+                    <p><strong>CIN : </strong>{{user?.cin}}</p>
+                    <p><strong>Nom : </strong><span class="text-uppercase">{{user?.last_Name }}</span> {{ " " + user?.first_Name}}</p>
+                    <p><strong>Genre : </strong>{{user?.gender}}</p>
+                    <p><strong>Adresse : </strong>{{user?.address}}</p>
+                    <p><strong>Télèphone : </strong>{{user?.tel}}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="d-sm-flex d-block align-items-center ">
+                  <div class="mb-3 mb-sm-0 ms-4">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-briefcase me-2" style="font-size: 25px;"></i>Informations Professionnelles</h5>
+                    <p><strong>Identifiant : </strong>{{user?.id}}</p>
+                    <p><strong>Position : </strong>{{user?.position}}</p>
+                    <p><strong>Départment : </strong>{{user?.department}}</p>
+                    <p><strong>Site : </strong>{{user?.site}}</p>
+                    <p><strong>Business Unit : </strong>{{user?.business_Unit}}</p>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="user && !isActive " class="position-relative my-3">
+                <button class="btn btn-primary position-absolute top-50 start-50 translate-middle" 
+                data-bs-toggle="modal" data-bs-target="#exampleModal3"
+                >Verifier le compte</button>
+              </div>
+          
+            </div>
+      </div>
+    </div>
+      </div> -->

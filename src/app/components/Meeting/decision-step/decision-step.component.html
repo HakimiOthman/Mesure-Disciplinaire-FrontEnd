@@ -1,0 +1,51 @@
+
+    <div class="card" style="margin: auto !important;">
+        <div class="card-body">
+            <h3 class="fw-bolder lh-sm mb-5">Distibué par  </h3>
+            <div class="container mt-4">
+                <div class="radio-tile-group">
+                  <div class="input-container">
+                    <input id="gmail" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
+                    <div class="radio-tile">
+                      <div class="icon walk-icon">
+                        <i class="ti ti-brand-gmail" style="font-size: 24px;"></i>
+                      </div>
+                      <label for="gmail" class="radio-tile-label">Gmail</label>
+                    </div>
+                  </div>
+              
+                  <div class="input-container">
+                    <input id="whatsapp" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
+                    <div class="radio-tile">
+                      <div class="icon bike-icon">
+                        <i class="ti ti-brand-whatsapp" style="font-size: 24px;"></i>
+                      </div>
+                      <label for="whatsapp" class="radio-tile-label">Whatsapp</label>
+                    </div>
+                  </div>
+              
+                  <div class="input-container">
+                    <input id="download" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
+                    <div class="radio-tile">
+                      <div class="icon car-icon">
+                        <i class="ti ti-cloud-download" style="font-size: 24px;"></i>
+                      </div>
+                      <label for="download" class="radio-tile-label">Télécharger</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              
+              
+                    
+        </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-body">
+          <div class=" align-items-center ">
+            <app-sanction-report-pdf-generator></app-sanction-report-pdf-generator>
+          </div>
+      </div>
+    </div>

@@ -1,0 +1,43 @@
+
+.s-card {
+    padding: 13px;
+    box-shadow: 15px 15px 30px #bebebe, -15px -15px 30px #ffffff;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    width: 342px;
+    padding-left: 23px;
+    margin-left: 20px;
+}
+
+.disabled-marker {
+    opacity: 0.5 !important; 
+    pointer-events: none !important; 
+  }
+  
+  .disabled-content {
+    opacity: 0.5 !important; 
+    pointer-events: none !important; 
+  }
+
+  :host ::ng-deep {
+      .p-timeline-left {
+        width: 80% !important;
+      }
+      .p-timeline-event-connector{
+        height: 150px !important;
+      }
+  }
+
+  .p-toast {
+    z-index: 1100 !important;
+  }
+  
+  /* Calendar above dialog but below toast */
+  .p-datepicker {
+    z-index: 1090 !important;
+  }
+  
+  /* Dialog below both calendar and toast */
+  .p-dialog {
+    z-index: 1080 !important;
+  }

@@ -1,0 +1,153 @@
+<p-toast></p-toast>
+<p-confirmPopup></p-confirmPopup>  
+<div *ngIf="user">
+        <div class="card">
+        <div class="card-body">    
+            <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+                <ol class="breadcrumb fw-semibold ">
+                <li class="breadcrumb-item"><a href="">Utilisateurs</a></li>
+                <li class="breadcrumb-item"><a routerLink="/dashboard/user-management">Tous les utilisateurs</a></li>
+                <li class="breadcrumb-item">Modifier Utilisateur</li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between">
+                <h5 class="card-title mb-4 fs-8"><strong class="ps-3 pe-3">{{user.last_Name + " " + user.first_Name }}</strong> 
+                </h5>
+                <div class="d-flex ">
+                    <button class="btn btn-danger mb-3 me-3" style="background-color: #ff3f3f !important;" (click)="confirm($event , false)"><i class="ti ti-ban fs-6"></i> <span class="px-2 fw-semibold">Supprimer</span> </button>
+                    <button class="btn bg-transparent border border-primary text-primary mb-3" (click)="confirm($event , true)" ><i class="ti ti-edit fs-6"></i> <span class="px-2 fw-semibold">Modifier</span> </button>
+                </div>
+            </div>
+        </div>
+        </div>
+        <div class="row">
+
+    </div>
+</div>  
+
+    <p-toast></p-toast>
+    <p-confirmPopup></p-confirmPopup>  
+
+<form [formGroup]="updateUserForm" (onSubmit)="submit()">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card overflow-hidden">
+          <div class="card-body p-4">
+            <div class="mb-3 mb-sm-0">
+              <h5 class="card-title fw-semibold"><i class="ti ti-user me-2" style="font-size: 25px;"></i>Informations Personnelles</h5>
+            </div>
+            <div class="row align-items-center ms-4">
+              <p><strong>CIN : </strong>{{user.cin ? user.cin : 'Non renseigné' }}</p>
+              <p><strong>Nom : </strong><span class="text-uppercase">{{user.last_Name }}</span> {{ " " + user.first_Name}}</p>
+              <p><strong>Genre : </strong>{{user.gender ? user.gender : ' Non renseigné' }}</p>
+              <p><strong>Adresse : </strong>{{user.address ? user.address : ' Non renseigné'}}</p>
+              <p><strong>Télèphone : </strong>{{user.tel ? user.tel : ' Non renseigné'}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card overflow-hidden">
+          <div class="card-body p-4">
+            <div class="mb-3 mb-sm-0">
+              <h5 class="card-title fw-semibold"><i class="ti ti-briefcase me-2" style="font-size: 25px;"></i>Informations Professionnelles</h5>
+            </div>
+            <div class="row align-items-center ms-4">
+              <p><strong>Identifiant : </strong>{{user.id ? user.id : ' Non renseigné'}}</p>
+              <p><strong>Position : </strong>{{user.position ? user.position : ' Non renseigné'}}</p>
+              <p><strong>Départment : </strong>{{user.department ? user.department : ' Non renseigné'}}</p>
+              <p><strong>Site : </strong>{{user.site ? user.site : ' Non renseigné'}}</p>
+              <p><strong>Business Unit : </strong>{{user.business_Unit ? user.business_Unit : ' Non renseigné'}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <!--first column-->
+      <div class="col-lg-7">
+        <div class="card overflow-hidden">
+          <div class="card-body p-4">
+            <div class="mb-3 mb-sm-0">
+              <h5 class="card-title fw-semibold"><i class="ti ti-adjustments-horizontal  me-2" style="font-size: 25px;"></i>Données du Compte</h5>
+            </div>
+            <div class="row align-items-center">
+                <div class="mb-3 col-md-8 col-lg-12">
+                  <label for="exampleInputEmail1" class="form-label">Email</label>
+                  <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="email">
+                  <p class="text-danger fw-bold ms-3">
+                    <span *ngIf="updateUserForm.controls['email'].hasError('required') && updateUserForm.controls['email'].touched">Email requis</span>
+                    <span *ngIf="updateUserForm.controls['email'].hasError('pattern') && updateUserForm.controls['email'].touched">Email doit terminé par <b>te.com</b> </span>
+                  </p>
+                
+                </div>
+                <div class="mb-3 col-md-4 col-lg-12">
+                  <label for="exampleInputEmail1" class="form-label">Status du Compte</label>
+                  <select class="form-select" formControlName="account_Status">
+                    <option value="Active" selected>Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Bloqué">Bloqué</option>
+                    <option value="Suprimé">Suprimé</option>
+                  </select>                          
+                </div>
+                <div class="mb-3">
+                  <label for="exampleInputEmail1" class="form-label">Mot de Passe</label>
+                  <div class="row">
+                      <div class="input-group mb-3">
+                          <button class="btn btn-outline-dark" type="button" id="button-addon" (click)="generatePassword(10)">Génerer</button>
+                          <input type="text" class="form-control" value="{{password_test}}" aria-label="Enter text" aria-describedby="button-addon" formControlName="password">
+                      </div>
+                      <p class="text-danger fw-bold ms-3">
+                        <span *ngIf="updateUserForm.controls['password'].hasError('required') && updateUserForm.controls['password'].touched">Password requis</span>
+                      </p>
+                  </div>                         
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--second column-->
+      <div class="col-lg-5">
+        <div class="row">
+          <div class="col-lg-12">
+            <!-- Monthly Earnings -->
+            <div class="card">
+              <div class="card-body">
+                <div class="row align-items-start">
+                      <div class="mb-3 mb-sm-0">
+                        <h5 class="card-title fw-semibold"><i class="ti ti-lock  me-2" style="font-size: 25px;"></i>Privilèges</h5>
+                      </div>                        
+                      <div class="row mt-3">
+                        <div class="col-md-4 col-lg-6 mb-3 form-check">
+                          <input type="radio" name="role" class="form-check-input" id="exampleCheck1" value="superadmin" formControlName="role">
+                          <label class="form-check-label" for="exampleCheck1">Super Administrateur</label>
+                        </div>
+                        <div class="col-md-4 col-lg-6 mb-3 form-check">
+                          <input type="radio" name="role" class="form-check-input" id="exampleCheck1"  value="admin" formControlName="role">
+                          <label class="form-check-label" for="exampleCheck1">Administrateur</label>
+                        </div>
+                        <div class="col-md-4 col-lg-6 mb-3 form-check">
+                          <input type="radio" name="role" class="form-check-input" id="exampleCheck1" value="chief" formControlName="role">
+                          <label class="form-check-label" for="exampleCheck1">Chef</label>
+                        </div>
+                        <div class="col-md-4 col-lg-6 mb-3 form-check">
+                          <input type="radio" name="role" class="form-check-input" id="exampleCheck1" value="guest" formControlName="role">
+                          <label class="form-check-label" for="exampleCheck1">Invité</label>
+                        </div>
+                      </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-12 mb-3 form-check">
+            <div class="mx-3" ><!--style="margin-left: 15px;"-->
+              <input type="checkbox" class="form-check-input" id="exampleCheck1" checked formControlName="send">
+              <label class="form-check-label" for="exampleCheck1">Envoyer par Email</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</form>
+  

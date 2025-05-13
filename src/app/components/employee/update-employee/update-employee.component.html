@@ -1,0 +1,280 @@
+<div class="card flex justify-content-center gap-2">
+    <p-toast></p-toast>
+    <p-confirmPopup></p-confirmPopup>  
+    <div class="card-body">    
+            <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+              <ol class="breadcrumb fw-semibold ">
+                <li class="breadcrumb-item"><a href="">Employés </a></li>
+                <li class="breadcrumb-item"><a routerLink="/dashboard/employee-management">Tous les Employés</a></li>
+                <li class="breadcrumb-item">Modifer Employé</li>
+              </ol>
+            </nav>
+            <div class="d-flex justify-content-between">
+              <h5 class="card-title mb-4 fs-8"><strong class="ps-3 pe-3">{{ employee.last_Name +' '+ employee.first_Name }}</strong> 
+              </h5>
+              <button class="btn bg-transparent border border-primary text-primary mb-3" (click)="confirm($event)" ><i class="ti ti-edit fs-6"></i> <span class="px-2 fw-semibold">Modifier</span> </button>
+            </div>
+    </div>
+  </div>
+  <form [formGroup]="updateEmployeeForm" (ngSubmit)="submit()" >
+      <div class="row">
+        <!--first column-->
+        <div class="col-lg-8">
+          <!--Personnal infos-->
+          <div class="d-flex align-items-strech">
+            <div class="card w-100">
+              <div class="card-body">
+                <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+                  <div class="mb-3 mb-sm-0">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-user me-2" style="font-size: 25px;"></i>Informations Personnelles</h5>
+                  </div>
+                </div>
+                  <div class="d-flex  align-items-strech row">
+                      <div class="mb-1 col-md-6">
+                          <label for="exampleInputEmail1" class="form-label">CIN</label>
+                          <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="cin">
+                          <p class="text-danger fw-bold ms-3">
+                            <span *ngIf="updateEmployeeForm.controls['cin'].hasError('required') && updateEmployeeForm.controls['cin'].touched">cin requis</span>
+                            <span *ngIf="updateEmployeeForm.controls['cin'].hasError('pattern') && updateEmployeeForm.controls['cin'].touched">Cin n'a pas une format valide</span>
+                          </p>  
+                      </div>
+                      <div class="mb-3 col-md-6">
+                          <label for="exampleInputEmail1" class="form-label">Genre</label>
+                          <select class="form-select" formControlName="gender">
+                            <option value="Femme">Femme</option>
+                            <option value="Homme">Homme</option>
+                          </select>                    
+                      </div>
+                  </div>
+                  <div class="d-flex  align-items-strech row">
+                    <div class="mb-3 col-md-6">
+                        <label for="exampleInputEmail1" class="form-label">Nom</label>
+                        <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="last_Name">
+                        <p class="text-danger fw-bold ms-3">
+                          <span *ngIf="updateEmployeeForm.controls['last_Name'].hasError('required') && updateEmployeeForm.controls['last_Name'].touched">Nom requis</span>
+                          <span *ngIf="updateEmployeeForm.controls['last_Name'].hasError('pattern') && updateEmployeeForm.controls['last_Name'].touched">Le nom ne doit pas contenir des chiffres ou des symboles</span>
+                        </p> 
+                    </div>
+                    <div class="mb-3 col-md-6">
+                        <label for="exampleInputEmail1" class="form-label">Prénom</label>
+                        <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="first_Name">                  
+                        <p class="text-danger fw-bold ms-3">
+                          <span *ngIf="updateEmployeeForm.controls['first_Name'].hasError('required') && updateEmployeeForm.controls['first_Name'].touched">Prénom requis</span>
+                          <span *ngIf="updateEmployeeForm.controls['first_Name'].hasError('pattern') && updateEmployeeForm.controls['first_Name'].touched">Le prénom ne doit pas contenir des chiffres ou des symboles</span>
+                        </p>
+                    </div>
+                  </div>
+                <div class="mb-3">
+                  <label for="exampleInputEmail1" class="form-label">Adresse</label>
+                  <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="address">
+                  <p class="text-danger fw-bold ms-3">
+                    <span *ngIf="updateEmployeeForm.controls['address'].hasError('required') && updateEmployeeForm.controls['address'].touched">Adresse requise</span>
+                  </p>
+                </div>
+                <div class="d-flex  align-items-strech row">
+                  <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Télephone</label>
+                      <input type="tel" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="tel">
+                      <p class="text-danger fw-bold ms-3">
+                        <span *ngIf="updateEmployeeForm.controls['tel'].hasError('required') && updateEmployeeForm.controls['tel'].touched">Nom requis</span>
+                      </p>
+                    </div>
+                  <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Date de Naissance</label>
+                      <input type="date" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="dob" required>                  
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <!--Pro infos-->
+          <div class="d-flex align-items-strech">
+            <div class="card w-100">
+              <div class="card-body">
+                <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+                  <div class="mb-3 mb-sm-0">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-briefcase me-2" style="font-size: 25px;"></i>Informations Professionnelles</h5>
+                  </div>
+                </div>
+                  <div class="d-flex  align-items-strech row">
+                      <div class="mb-3 col-md-6">
+                          <label for="exampleInputEmail1" class="form-label">TE</label>
+                          <input placeholder="TEXXXXXX" type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="id" readonly>
+                          <p class="text-danger fw-bold ms-3">
+                            <span *ngIf="updateEmployeeForm.controls['id'].hasError('required') && updateEmployeeForm.controls['id'].touched">Identifiant requis</span>
+                            <span *ngIf="updateEmployeeForm.controls['id'].hasError('pattern') && updateEmployeeForm.controls['id'].touched">Identifiant doit commencer par "te"</span>
+                          </p>
+                      </div>
+                      <div class="mb-3 col-md-6">
+                          <label for="exampleInputEmail1" class="form-label">Position </label>
+                          <select class="form-select" formControlName="position">
+                            <option value="Directeur général">Directeur général</option>
+                            <option value="Directeur de production">Directeur de production</option>
+                            <option value="Chef d'atelier">Chef d'atelier</option>
+                          </select>                    
+                      </div>
+                  </div>
+                  <div class="d-flex  align-items-strech row">
+                    <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Site </label>
+                      <select class="form-select" formControlName="site">
+                        <option value="TACI"> (TAC I) Tanger Automative City I </option>
+                        <option value="TACII">(TAC II) Tanger Automative City II </option>
+                        <option value="TFZ">(TFZ) Tanger Free Zone</option>
+                      </select>                    
+                    </div>
+                    <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Département </label>
+                      <select class="form-select" formControlName="department">
+                        <option value="Production"> Production  </option>
+                        <option value="Qualité">Qualité</option>
+                        <option value="Logistique">Logistique </option>
+                        <option value="Ressources Humaines">Ressources Humaines </option>
+                      </select>                    
+                    </div>
+                  </div>
+                  <div class="d-flex  align-items-strech row">
+                    <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Business Unite </label>
+                      <select class="form-select" formControlName="business_Unit">
+                        <option value="Business Unite I">Business Unite 1</option>
+                        <option value="Business Unite II">Business Unite 2 </option>
+                      </select>                    
+                    </div>
+                    <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Ségment </label>
+                      <select class="form-select" formControlName="segment">
+                        <option value="SI"> Ségment 1  </option>
+                        <option value="SII">Ségment 2</option>
+                        <option value="SIII">Ségment 3 </option>
+                      </select>                    
+                    </div>
+                  </div>
+                <div class="d-flex  align-items-strech row">
+                  <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Titre de poste local</label>
+                      <select class="form-select" formControlName="local_Job_Title">
+                        <option value="TPLI"> titre de poste local 1  </option>
+                        <option value="TPLII">titre de poste local 2</option>
+                        <option value="TPLIII">titre de poste local 3 </option>
+                      </select>                
+                  </div>
+                  <div class="mb-3 col-md-6">
+                      <label for="exampleInputEmail1" class="form-label">Date d'Embauche</label>
+                      <input type="date" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="hiring_Date">                  
+                      <p class="text-danger fw-bold ms-3">
+                        <span *ngIf="updateEmployeeForm.controls['hiring_Date'].hasError('required') && updateEmployeeForm.controls['hiring_Date'].touched">Date d'embauche requise</span>
+                      
+                      </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+  
+        <!--second column-->
+        <div class="col-lg-4">
+          <div class="row d-flex justify-content-center">
+            <div class="col-12 d-flex justify-content-center">
+              <file-pond
+                #myPond
+                [options]="pondOptions"
+                (oninit)="pondHandleInit()"
+                (onaddfile)="pondHandleAddFile($event)"
+                class="w-75"
+                [files]="files"
+              >
+              </file-pond> 
+            </div>
+            <div class="row d-flex justify-content-center">
+              <div class="form-check form-switch ms-3 my-3">
+                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" formControlName="withAccount">
+                <label class="form-check-label fw-semibold" for="exampleCheck1">Activer le compte</label>
+              </div>
+            </div>
+            <div class="col-lg-12" formGroupName="accountInfo">
+              <!-- Professional infos -->
+              <div class="card overflow-hidden">
+                <div class="card-body p-4">
+                  <div class="mb-3 mb-sm-0">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-adjustments-horizontal  me-2" style="font-size: 25px;"></i>Données du Compte</h5>
+                  </div>
+                  <div class="row align-items-center">
+                      <div class="mb-3 col-md-8 col-lg-12">
+                        <label for="exampleInputEmail1" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" formControlName="email">
+                        <p class="text-danger fw-bold ms-3">
+                          <span *ngIf="accountInfo.controls['email'].hasError('required') && accountInfo.controls['email'].touched">Email requis</span>
+                        </p>
+                      
+                      </div>
+                      <div class="mb-3 col-md-4 col-lg-12">
+                        <label for="exampleInputEmail1" class="form-label">Status du Compte</label>
+                        <select class="form-select" formControlName="account_Status">
+                          <option value="Active" selected>Active</option>
+                          <option value="Inactive">Inactive</option>
+                          <option value="Bloqué">Bloqué</option>
+                          <option value="Suprimé">Suprimé</option>
+                        </select>                          
+                      </div>
+                      <div class="mb-3">
+                        <label for="exampleInputEmail1" class="form-label">Mot de Passe</label>
+                        <div class="row">
+                            <div class="input-group mb-3">
+                                <button class="btn btn-outline-dark" type="button" id="button-addon" (click)="generatePassword(10)">Génerer</button>
+                                <input type="text" class="form-control" value="{{password_test}}" aria-label="Enter text" aria-describedby="button-addon" formControlName="password">
+                            </div>
+                            <p class="text-danger fw-bold ms-3">
+                              <span *ngIf="accountInfo.controls['password'].hasError('required') && accountInfo.controls['password'].touched">Password requis</span>
+                            </p>
+                        </div>                         
+                      </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12" formGroupName="accountInfo">
+              <!-- Monthly Earnings -->
+              <div class="card">
+                <div class="card-body">
+                  <div class="row align-items-start">
+                        <div class="mb-3 mb-sm-0">
+                          <h5 class="card-title fw-semibold"><i class="ti ti-lock  me-2" style="font-size: 25px;"></i>Privilèges</h5>
+                        </div>                        
+                        <div class="row mt-3">
+                          <div class="col-md-4 col-lg-6 mb-3 form-check">
+                            <input type="radio" name="role" class="form-check-input" id="exampleCheck1" value="superadmin" formControlName="role">
+                            <label class="form-check-label" for="exampleCheck1">Super Administrateur</label>
+                          </div>
+                          <div class="col-md-4 col-lg-6 mb-3 form-check">
+                            <input type="radio" name="role" class="form-check-input" id="exampleCheck1"  value="admin" formControlName="role">
+                            <label class="form-check-label" for="exampleCheck1">Administrateur</label>
+                          </div>
+                          <div class="col-md-4 col-lg-6 mb-3 form-check">
+                            <input type="radio" name="role" class="form-check-input" id="exampleCheck1" value="chief" formControlName="role">
+                            <label class="form-check-label" for="exampleCheck1">Chef</label>
+                          </div>
+                          <div class="col-md-4 col-lg-6 mb-3 form-check">
+                            <input type="radio" name="role" class="form-check-input" id="exampleCheck1" value="guest" formControlName="role">
+                            <label class="form-check-label" for="exampleCheck1">Invité</label>
+                          </div>
+                        </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12 mb-3 form-check" formGroupName="accountInfo" >
+              <div class="mx-3" ><!--style="margin-left: 15px;"-->
+                <input type="checkbox" class="form-check-input" id="exampleCheck1" checked formControlName="send">
+                <label class="form-check-label" for="exampleCheck1">Envoyer par Email</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </form>
+
+
+  

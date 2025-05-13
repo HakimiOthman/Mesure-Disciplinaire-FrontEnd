@@ -1,0 +1,196 @@
+<p-toast />
+<p-confirmPopup />
+
+<p-toast 
+key="file"
+[showTransformOptions]="'translateY(0%)'" 
+[hideTransformOptions]="'translateY(100%)'"
+[showTransitionOptions]="'500ms'" 
+[hideTransitionOptions]="'500ms'"
+position="top-center">
+</p-toast>
+<p-toast 
+key="user"
+[showTransformOptions]="'translateY(0%)'" 
+[hideTransformOptions]="'translateY(100%)'"
+[showTransitionOptions]="'500ms'" 
+[hideTransitionOptions]="'500ms'"
+position="top-center">
+</p-toast>
+<div class="card">
+    <div class="card-body">   
+        <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
+          <ol class="breadcrumb fw-semibold ">
+            <li class="breadcrumb-item"><a routerLink="/dashboard/employee-management">Employés</a></li>
+            <li class="breadcrumb-item">Tous les employés</li>
+          </ol>
+        </nav>
+        <div class="d-flex flex-wrap justify-content-between">
+          <h5 class="card-title mb-4 fs-8"><strong class="ps-3 pe-3">Employés</strong> 
+            <span class="text-muted">({{employees.length}})</span>
+          </h5>
+          <div>
+            <a class="btn bg-transparent border border-primary text-primary mb-3 me-2" href="../../../../assets/files/example.xlsx" download="example.xlsx"><i class="ti ti-download fs-6"></i> <span class="px-2 fw-semibold" >Télècharger Exemplaire </span>  </a>
+            <button class="btn bg-transparent border border-primary text-primary mb-3 me-2" (click)="importUsers()"><i class="ti ti-file-spreadsheet fs-6"></i> <span class="px-2 fw-semibold" >Importer </span> </button>
+            <button class="btn btn-primary mb-3" routerLink="/dashboard/add-employee" ><i class="ti ti-plus fs-4 fw-semibold "></i> <span class="px-2 fw-semibold">Nouveau</span> </button>
+          </div>
+        </div>
+        
+        <file-pond
+        #myPond
+        [options]="pondOptions"
+        [files]="pondFiles"
+        (onaddfile)="pondHandleAddFile($event)"
+        >
+        </file-pond>
+        <div class="d-flex justify-content-center" *ngIf="loading">
+            <p-progressSpinner ariaLabel="loading" />
+        </div>
+        <div *ngIf="!loading" class="table-responsive mt-4">
+        
+        <p-table 
+            #dt
+            [value]="employees"
+            dataKey="id"
+            [rowHover]="true"
+            [rows]="10"
+            [showCurrentPageReport]="true"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [loading]="loading"
+            [paginator]="true"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            [filterDelay]="0"
+            [globalFilterFields]="['id', 'first_Name', 'last_Name', 'status', 'site', 'department','cin', 'gender','email','tel', 'address', 'hiring_Date','business_Unit','segment', 'local_Job_Title', 'contract_Type', 'supervisor.last_Name', 'supervisor.first_Name']"            
+        >
+
+            <ng-template pTemplate="caption">
+                <div class="table-header d-flex justify-content-between">
+                    <button pButton label="Clear" class="p-button-outlined" icon="ti ti-wash-dryclean-off" (click)="clear(dt)"></button>
+                    <button pButton label="Export" class="p-button-outlined p-button-success ms-2" icon="ti ti-file-arrow-right" (click)="exportExcel()"></button>
+
+                    <span class="p-input-icon-left">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" (input)="dt.filterGlobal(($any($event.target).value), 'contains')" placeholder="Global Search" />
+                    </span>
+                </div>
+            </ng-template>
+            
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pSortableColumn="name" style="min-width: 7rem">
+                        <div class="flex justify-content-between align-items-center">
+                            TE
+                            <p-sortIcon field="id"></p-sortIcon>
+                            <p-columnFilter type="text" field="id" display="menu" class="ml-auto"></p-columnFilter>
+                        </div>
+                    </th>
+                    <th pSortableColumn="last_Name" style="min-width: 14rem">
+                        <div class="flex justify-content-between align-items-center">
+                            Nom et Prénom
+                            <p-sortIcon field="first_Name"></p-sortIcon>
+                            <p-columnFilter type="text" field="country.name" display="menu" class="ml-auto"></p-columnFilter>
+                        </div>
+                    </th>
+                    <th pSortableColumn="last_Name" style="min-width: 10rem">
+                        <div class="flex justify-content-between align-items-center">
+                            Position
+                            <p-sortIcon field="position"></p-sortIcon>
+                            <p-columnFilter type="text" field="position" display="menu" class="ml-auto"></p-columnFilter>
+                        </div>
+                    </th>
+                    <th pSortableColumn="last_Name" style="min-width: 10rem">
+                        <div class="flex justify-content-between align-items-center">
+                            Site
+                            <p-sortIcon field="site"></p-sortIcon>
+                            <p-columnFilter type="text" field="site" display="menu" class="ml-auto"></p-columnFilter>
+                        </div>
+                    </th>
+                    <th pSortableColumn="supervisor.last_Name" style="min-width: 12rem">
+                        <div class="flex justify-content-between align-items-center">
+                            Superviseur
+                            <p-sortIcon field="supervisor.last_name"></p-sortIcon>
+                            <p-columnFilter field="supervisor" matchMode="in" display="menu" [showMatchModes]="false" [showOperator]="false" [showAddButton]="false" class="ml-auto">
+                                <ng-template pTemplate="header">
+                                    <div class="px-3 pt-3 pb-0">
+                                        <span class="font-bold">Superviseur</span>
+                                    </div>
+                                </ng-template>
+                                <ng-template pTemplate="filter" let-value let-filter="filterCallback">
+                                    <p-multiSelect [ngModel]="value" [options]="supervisors" placeholder="Any" (onChange)="filter($event.value)" optionLabel="name">
+                                        <ng-template let-option pTemplate="item">
+                                            <div class="inline-block vertical-align-middle">
+                                                <img [alt]="option.label" src="https://primefaces.org/cdn/primeng/images/demo/avatar/{{ option.image }}" width="24" class="vertical-align-middle" />
+                                                <span class="ml-1 mt-1">{{ option.name }}</span>
+                                            </div>
+                                        </ng-template>
+                                    </p-multiSelect>
+                                </ng-template>
+                            </p-columnFilter>
+                        </div>
+                    </th>
+                    <th pSortableColumn="status" style="min-width: 9rem">
+                        <div class="flex justify-content-between align-items-center">
+                            Status
+                            <p-sortIcon field="status"></p-sortIcon>
+                            <p-columnFilter field="status" matchMode="equals" display="menu" class="ml-auto">
+                                <ng-template pTemplate="filter" let-value let-filter="filterCallback">
+                                    <p-dropdown [ngModel]="value" [options]="statuses" (onChange)="filter($event.value)" placeholder="Any">
+                                        <ng-template let-option pTemplate="item">
+                                            <p-tag [value]="option.label" [severity]="getSeverity(option.label)"></p-tag>
+                                        </ng-template>
+                                    </p-dropdown>
+                                </ng-template>
+                            </p-columnFilter>
+                        </div>
+                    </th>
+                    <th  >Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-employee>
+                <tr role="button" class="line" >
+                    <!-- <td class="border-bottom-0 pb-3"><h6 class=" mb-0"  data-bs-toggle="modal"  >{{ employee.num }}</h6></td> -->
+                    <td class="border-bottom-0 pb-3"><h6 class="fw-semibold mb-0"  data-bs-toggle="modal"  (click)="show(employee.id, employee.last_Name, employee.first_Name)">{{ employee.id }}</h6></td>
+                    <td class="border-bottom-0  pb-3"  data-bs-toggle="modal"  (click)="show(employee.id, employee.last_Name, employee.first_Name)">
+                      <p class="mb-0 fw-normal">{{ employee.last_Name + " " + employee.first_Name }}</p>
+                    </td>
+                    <td class="border-bottom-0  pb-3"  data-bs-toggle="modal" (click)="show(employee.id, employee.last_Name, employee.first_Name)">
+                        <p class="mb-0 fw-normal">{{ employee.position }}</p>
+                    </td>
+                    <td class="border-bottom-0  pb-3" data-bs-toggle="modal"   (click)="show(employee.id, employee.last_Name, employee.first_Name)">
+                        <h6 class="fw-semibold mb-1">{{ employee.site }}</h6>
+                        <span class="fw-normal">{{ employee.business_Unit }}</span>                          
+                    </td>
+                    
+                    <td data-label="Job Title" class="border-bottom-0 d-flex pb-3" data-bs-toggle="modal"   (click)="show(employee.id, employee.last_Name, employee.first_Name)">
+                        <img *ngIf="employee.supervisor?.photo" [src]="baseUrl + employee.supervisor.photo" style="width: 40px;height: 40px; object-fit: cover !important;" class="bg-info rounded-circle ">
+                        <img *ngIf="!employee.supervisor?.photo" [src]="'assets/images/profile/user-1.jpg'" style="width: 40px;height: 40px; object-fit: cover !important;" class="bg-info rounded-circle">
+                        <h6 class="fw-semibold ms-2 align-self-end">
+                            {{ employee.supervisor?.first_Name ? employee.supervisor.first_Name : '----' }}
+                            {{ employee.supervisor?.last_Name ? ' ' + employee.supervisor.last_Name : '---- ' }}                        </h6>
+                        <span class="fw-normal"></span>                          
+                    </td>
+                    <td class="border-bottom-0  pb-3" data-bs-toggle="modal"   (click)="show(employee.id, employee.last_Name, employee.first_Name)">
+                        <div class="d-flex align-items-center gap-2 ">
+                          <span class="badge rounded-3 fw-semibold " [ngClass]="getSeverity(employee.status)">{{ employee.status }}</span> 
+                        </div>
+                    </td>
+                    <td class="border-bottom-0  pb-3">
+                      <h6 class="fw-semibold mb-0 fs-4">
+                        <i title="Modifier" class="ti ti-edit-circle me-2 icone-link fs-5" [routerLink]="['/dashboard/update-employee', employee.id]"></i>
+                        <!-- <i title="Envoyer" class="ti ti-send me-2 icone-link fs-5"></i> -->
+                        <i title="Supprimer" (click)="confirm1($event,employee.id)"  class="ti ti-trash me-2 icone-link fs-5" 
+                         data-bs-toggle="modal" data-bs-target="#exampleModal"></i> 
+                      </h6>
+                    </td>
+                </tr>
+            </ng-template>
+            
+        </p-table>
+        </div>
+        <div *ngIf="employees.length == 0" class="d-flex justify-content-center my-5">
+            <h6 class="text-muted">Aucun utilisateur trouvé</h6>  
+        </div>
+          
+    </div>
+</div>
+  

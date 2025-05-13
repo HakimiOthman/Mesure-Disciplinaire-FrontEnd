@@ -1,0 +1,98 @@
+<!-- <p>PDF generation tries</p>
+ <img [src]="src" alt=""> 
+ <button (click)="send()">send</button>-->
+ <!-- <button (click)="generatePdf()">generate </button>--> 
+ <!-- <button (click)="prepareMsg()">test</button> -->
+
+ <div class='row mt-3' >
+    <div class="col-lg-3">
+        <div class="card" style="margin: auto !important;">
+            <div class="card-body">
+                <h3 class="fw-bolder lh-sm mb-5">Distibué par  </h3>
+                <div class="container mt-4">
+                  <div class="radio-tile-group">
+                    <div class="input-container">
+                      <input id="gmail" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
+                      <div class="radio-tile">
+                        <div class="icon walk-icon">
+                          <i class="ti ti-brand-gmail" style="font-size: 24px;"></i>
+                        </div>
+                        <label for="gmail" class="radio-tile-label">Gmail</label>
+                      </div>
+                    </div>
+                
+                    <div class="input-container">
+                      <input id="whatsapp" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
+                      <div class="radio-tile">
+                        <div class="icon bike-icon">
+                          <i class="ti ti-brand-whatsapp" style="font-size: 24px;"></i>
+                        </div>
+                        <label for="whatsapp" class="radio-tile-label">Whatsapp</label>
+                      </div>
+                    </div>
+                
+                    <div class="input-container">
+                      <input id="download" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
+                      <div class="radio-tile">
+                        <div class="icon car-icon">
+                          <i class="ti ti-cloud-download" style="font-size: 24px;"></i>
+                        </div>
+                        <label for="download" class="radio-tile-label">Télécharger</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                  
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="card overflow-auto" style="margin: auto !important; height: 80vh; overflow-x: hidden !important;">
+            <div class="card-body">
+              <div *ngIf="decision != 'ep' || pvDate != null " class="d-flex justify-content-center align-items-center">
+                <div *ngIf="this.employee.userAr && this.employee.titleAr && this.employee.cin " >
+                  <app-sanction-pdf-generator *ngIf="decision" [employee]="employee" [decision]="decision" [pvDate]="pvDate"></app-sanction-pdf-generator>
+                  <h5 class="text-muted mt-5" *ngIf="!decision">Vous devez selectionner une <b>Sanction</b> </h5>  
+                </div>
+                <div *ngIf="! (this.employee.userAr && this.employee.titleAr && this.employee.cin) " >
+                  <h3 class="fw-bolder lh-sm mt-3">Données Manquée  </h3>
+                  <div id="emailHelp" class="form-text mb-3">Vous devez verifier les données necessaires pour générer le document</div>
+                  <div class="row g-3 mt-2" >
+                    <div class="col-md-6">
+                      <label for="inputEmail4" class="form-label">Nom en Arabe</label>
+                      <input type="text" class="form-control" id="inputEmail4" [(ngModel)]="userAr">
+                    </div>
+                    <div class="col-md-6">
+                      <label for="inputPassword4" class="form-label">CIN</label>
+                      <input type="text" class="form-control" id="inputPassword4" [(ngModel)]="cin">
+                    </div>
+                    <div class="col-12">
+                      <label for="inputAddress" class="form-label">Faute en arabe</label>
+                      <input type="text" class="form-control" id="inputAddress" [(ngModel)]="fault">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: auto !important; margin-left: 8px;" (click)="saveInputs()">Génerer</button>
+                  </div>
+              </div>
+              
+              <div *ngIf="decision == 'ep' && pvDate == null " class="d-flex justify-content-center align-items-center">
+                <h5 class="text-muted mt-5" >Vous pouvez pas envoyer une convocation sans planifier une reunion préalable </h5>  
+              </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<p-dialog header="Scanner Code Qr" [modal]="true" [(visible)]="visible" [style]="{ width: '25rem' , height: '25rem' }">
+  <div class="d-flex justify-content-center h-100 align-items-center" *ngIf="loading">
+    <p-progressSpinner ariaLabel="loading" /> 
+  </div>
+  <div class="d-flex justify-content-center " *ngIf="!loading">
+    <img [src]="qrCode" alt="QR Code">
+  </div>
+</p-dialog>

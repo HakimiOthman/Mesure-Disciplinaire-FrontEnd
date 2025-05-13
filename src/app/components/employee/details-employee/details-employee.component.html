@@ -1,0 +1,30 @@
+<div class="row d-flex justify-content-around flex-wrap">
+    <div *ngIf="employee" class="card mt-3 col-lg-5">
+        <div class="card-body">
+            <div class="d-sm-flex d-block align-items-center ">
+                <div class="mb-2 mb-sm-0">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-user me-2" style="font-size: 25px;"></i>Informations Personnelles</h5>
+                    <p><strong>CIN : </strong>{{employee.cin}}</p>
+                    <p><strong>Nom : </strong><span class="text-uppercase">{{employee.last_Name }}</span> {{ " " + employee.first_Name}}</p>
+                    <p><strong>Genre : </strong>{{employee.gender}}</p>
+                    <p><strong>Adresse : </strong>{{employee.address}}</p>
+                    <p><strong>Télèphone : </strong>{{employee.tel}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="employee" class="card mt-3 col-lg-5">
+        <div class="card-body">
+            <div class="d-sm-flex d-block align-items-center ">
+                <div class="mb-2 mb-sm-0">
+                    <h5 class="card-title fw-semibold"><i class="ti ti-briefcase me-2" style="font-size: 25px;"></i>Informations Professionnelles</h5>
+                    <p><strong>Identifiant : </strong>{{employee.id}}</p>
+                    <p><strong>Position : </strong>{{employee.position}}</p>
+                    <p><strong>Départment : </strong>{{employee.department}}</p>
+                    <p><strong>Site : </strong>{{employee.site}}</p>
+                    <p><strong>Business Unit : </strong>{{employee.business_Unit}}</p>
+                </div>
+            </div> 
+        </div>
+    </div>
+</div>

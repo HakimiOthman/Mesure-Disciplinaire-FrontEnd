@@ -1,0 +1,10 @@
+.avatar-img {
+    width: 65px;     
+    height: 65px;      
+    border: 2px solid #ccc;   
+    object-fit: cover;        
+    display: block;           
+    margin: 0 auto;          
+  }
+
+  

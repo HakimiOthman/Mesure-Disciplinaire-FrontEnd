@@ -1,0 +1,191 @@
+<div style="margin: auto !important; height: 80vh; overflow-x: hidden !important;">
+
+                <p-carousel [value]="items" [numVisible]="1" [numScroll]="1" ><!--[circular]="true" [autoplayInterval]="3000"-->
+                    <ng-template pTemplate="item" let-item>
+                        <div class="content-wrapper">
+                            <div class="content d-flex justify-content-center">
+                                <!-- Put your content here -->
+                                <div *ngIf="item.file=='report'">
+                                    <div style="font-family: Verdana, Geneva, Tahoma, sans-serif ;width: 210mm; height: 297mm; position: relative; background-color: #fff; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); border: 1px solid #ddd;" *ngIf="reportData">
+                                        <div class="mx-5  position-relative h-100">
+                                            <div style="direction: rtl;">
+                                                <div class="docBody" style="margin-top: 15%;" >
+
+                                                    <h3 class="fw-bolder text-center">محضــر الاستمــاع لاجيــر</h3>
+                                                    <p class="fw-bolder text-center mb-5"><u> (المادة 62 من مدونة الشغل) </u></p>
+                                    
+                                                    <div class="text-dark mb-5">
+                                                        
+                                    
+                                                        <p>
+                                                            بتاريخ <b>{{ reportData.datetimeMeeting | date:'dd/MM/yyyy' }}</b> وعلى الساعة <b>{{ reportData.datetimeMeeting | date:'HH:mm' }}</b> حضر، بمقر إدارة الشركة الكائن بالمنطقة الصناعية ملوسة
+                                                            طنجة، في إطار مسطرة جلسة الاستماع، طبقا لمقتضيات المادة 62 من مدونة الشغل:
+                                                        </p>
+
+                                                        <p>
+                                                            الاجيــر السيــد <b>{{reportData.employee}}</b> المعني بهذا المحضر و الذي حضرت
+                                                            السيدة  <b>{{reportData.representantTE}}</b> بصفتها ممثلة عن الشركة
+                                                            و ذلك للإدلاء بدفوعاته حول الأخطاء الجسيمة التي إقترفها و التي إكتشفناها <b>{{reportData.request_Date | date:'dd/MM/yyyy'  }}</b>
+                                                            والمتجلية في الاتي:
+                                                        </p>
+                                                        <p>
+                                                            <b> {{ reportData.titleAr }} </b>
+                                                        </p>
+                                                        <p>
+                                                            وبعد عرض هذه الوقائع على المعني بالأمر وتذكيره بحقوقه المنصوص عليها في المادة 62 من مدونة الشغل
+                                                            صرح المعني بهذا المحضر بما يلي:                                                        
+                                                        </p>       
+                                                        
+                                                        <p> 
+                                                            <b>
+                                                                {{ reportData.statment }}   
+                                                            </b>
+                                                        </p>
+                                                        
+
+                                                        
+                                                        <div class="d-flex justify-content-around mt-5">
+                                                            <h6><b>الشركــة</b></h6>
+                                                            <h6><b> السيد {{reportData.employee}}</b></h6>
+                                                        </div>
+                                                        
+                                                    </div>
+                                                </div> 
+
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                                <div *ngIf="item.file=='decision'">
+                                    this is decision 
+                                    <div style="font-family: Verdana, Geneva, Tahoma, sans-serif ;width: 210mm; height: 297mm; position: relative; background-color: #fff; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); border: 1px solid #ddd; "  *ngIf="decision == 'licenciement'">
+                                        <div class="mx-5  position-relative h-100">
+                                            <div class="d-flex justify-content-between">
+                                                <div class="mb-5">
+                                                    <p class="mb-0">ILOT 118/119 Tanger</p>
+                                                    <p class="mb-0">Automotive City</p>
+                                                    <p class="mb-0">Fahs Anjra Tanger Maroc</p>
+                                                    <p class="mb-0">Tel 05.31.070406</p>
+                                                </div>
+                                                <img src="assets/images/logos/TE-Connectivity-logo.png" alt="" class="w-25 h-50">
+                                            </div>
+                                            <div style="direction: rtl;">
+                                                <div class="mb-5 mt-3 text-dark" *ngIf="employee">
+                                                    <p class="mb-0">طنجة في {{ todayDate | date: 'dd/MM/yyyy' }}</p>
+                                                    <p class="mb-0">السيد {{ reportData.employee }}</p>
+                                                    <p class="mb-0">ظ ب ت ور {{ employee.cin }}</p>
+                                                    <p class="mb-0">الرقم التسلسلي {{ employee.id }}</p>
+                                                </div>
+                                                <div class="docBody">
+
+                                                    <h3 class="fw-bolder text-center"><u> الموضـوع </u> : إشعار بمقرر الفصل</h3>
+                                    
+                                                    <div class="text-dark mb-5">
+                                                        <p>تحيـة طيبـة وبعــد،</p>
+                                    
+                                                        <p> :  لقد بلغ إلى علمنا بتاريخ  <b> {{ employee.request_Date }} </b>  قمت بارتكاب الأخطاء التالية</p>
+                                                        <p> <b> {{ reportData.titleAr }} </b> </p>
+
+                                                        <p>
+                                                            وغير خاف عنك ان أفعالك هذه متسمة بالجسامة والخطورة جدا تستوجب الفصل طبقا للمادة 39 من مدونة الشغل.
+                                                            و قد بادرنا الى استدعائك للمثول في إطار جلسة استماع لإتاحتك فرصة إبداء أوجه دفاعك حول المنسوب إليك عملا بمقتضيات المادة 62
+                                                            من مدونة الشغل و التي تمت <b>{{ reportData.datetimeMeeting | date:'dd/MM/yyyy' }}</b> حيت أدليت بدفوعاتك (رفقته نسخة محضر جلسة الاستماع) .
+                                                        </p>       
+                                                        <p>
+                                                            و بناءا عليه وبعد إجتماع إدارتنا المنعقد يومه لمناقشة ملفك وبعد التداول في شأن المنسوب إليك يؤسفنا أن نبلغك بمقتضى هذه الرسالة
+                                                            قررارنا بفصلك نهائيا عن العمل إبتداءا من يومه <b>{{pvDate | date: 'dd/MM/yyyy'}}</b> وذلك للأسباب المذكورة أعلاه.
+                                                        </p>
+                                                        <p>
+                                                            وعملا بمقتضيات المادة 65 من مدونة الشغل نذكرك أنه تحت طائلة سقوط حقك فإن الأجال الممنوحة لك لرفع دعوى الفصل محصور في
+                                                            90 يوما من توصلك بهذا الكتاب.
+                                                        </p>
+                                                        <p>
+                                                            وتقبل تحياتنا الخالصة.
+                                                        </p>
+                                                        <div class="my-5 text-dark fw-bolder mb-5">
+                                                            <p class="mb-0">ادارة الموارد البشرية </p>
+                                                            <p class="mb-0 me-3">لمياء بنجمة</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="position-absolute bottom-0 fs-2">
+                                                        <p class="mb-0 text-center">TE Connectivity Morocco</p>
+                                                        <p class="mb-0 text-center">N° RC: 51549 N° de la taxe professionnelle: 58259881 N° d'identifiant Fiscal: 40432316CNSS: 8839352</p>
+                                                    </div>
+                                                </div> 
+
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    
+                                    <div style="font-family: Verdana, Geneva, Tahoma, sans-serif ;width: 210mm; height: 297mm; position: relative; background-color: #fff; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); border: 1px solid #ddd; "  *ngIf="decision == 'map'">
+                                        <div class="mx-5 position-relative h-100">
+                                            <div class="d-flex justify-content-between">
+                                                <div class="mb-5">
+                                                    <p class="mb-0">ILOT 118/119 Tanger</p>
+                                                    <p class="mb-0">Automotive City</p>
+                                                    <p class="mb-0">Fahs Anjra Tanger Maroc</p>
+                                                    <p class="mb-0">Tel 05.31.070406</p>
+                                                </div>
+                                                <img src="assets/images/logos/TE-Connectivity-logo.png" alt="" class="w-25 h-50">
+                                            </div>
+                                            <div style="direction: rtl;">
+                                                <div class="mb-5 mt-3 text-dark" *ngIf="employee">
+                                                    <p class="mb-0">طنجة في {{ todayDate | date: 'dd/MM/yyyy' }}</p>
+                                                    <p class="mb-0">السيد {{ reportData.employee }}</p>
+                                                    <p class="mb-0">ظ ب ت ور {{ employee.cin }}</p>
+                                                    <p class="mb-0">الرقم التسلسلي {{ employee.id }}</p>
+                                                </div>
+                                                <div class="docBody">
+
+                                                    <h3 class="fw-bolder text-center"><u> الموضـوع </u> : توقيف مؤقت عن العمل</h3>
+                                                    <p class="fw-bolder text-center mb-5"><u> (المادة 37 من مدونة الشغل) </u></p>
+                                                    <div class="text-dark mb-5">
+                                                        <p>تحيـة طيبـة وبعــد،</p>
+                                    
+                                                        <p> لقد بلغ إلى علم إدارة الشركة أن قمت بالأخطاء التالية:</p>
+                                                        <p><b> {{ reportData.titleAr }} </b><p>
+                                                        
+                                                        <p>
+                                                            وحيت أن فعلك هذا يكتسي طابع الخطأ الجسيم طبقا للمادة 39 من المدونة وبالتالي يستوجب
+                                                            التوقيف النهائي من العمل دون اجل الإخطار والتعويض.                                                        </p>       
+                                                        <p>
+                                                            وحيث أن إدارة الشركة ومع ذلك وحتى تمنحك فرصة جديدة لتسوية وضعيتك بالانضباط في
+                                                            شغلك واحترام القانون الداخلي للشركة وبعد الاطلاع على أوجه دفاعك قررت عملا بمضمون المادة 37 من
+                                                            المدونة الاقتصار على إقرار عقوبة التوقيف المؤقت عن العمل في حقك وذلك لمدة <b> {{ mapData.period }} </b> أيام تبتدئ من يوم
+                                                            <b> {{ mapData.startDate | date : 'dd/MM/yyyy' }} </b> إلى غاية يوم <b> {{ mapData.endDate | date : 'dd/MM/yyyy' }} </b> وسيكون يوم استئنافك للعمل هو يوم <b> {{ mapData.nextDay | date : 'dd' }} </b> من الشهر <b> {{ mapData.nextDay | date : 'MM/yyyy' }} </b>
+                                                         </p>
+                                                        <p>
+                                                            وتشعرك انه في حال اقترافك مجددا لأي فعل جسيم آخر فإنها ستكون مضطرة إلى فصلك نهائيا
+                                                            من عملك دون إمهال أو تعويض.
+                                                        </p>
+                                                        <p>
+                                                            وتقبل تحياتنا الخالصة.
+                                                        </p>
+                                                        <div class="my-5 text-dark fw-bolder mb-5">
+                                                            <p class="mb-0">ادارة الموارد البشرية </p>
+                                                            <p class="mb-0 me-3">لمياء بنجمة</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="position-absolute bottom-0 fs-2">
+                                                        <p class="mb-0 text-center">TE Connectivity Morocco</p>
+                                                        <p class="mb-0 text-center">N° RC: 51549 N° de la taxe professionnelle: 58259881 N° d'identifiant Fiscal: 40432316CNSS: 8839352</p>
+                                                    </div>
+                                                </div> 
+
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                </p-carousel>
+                
+            </div>
+

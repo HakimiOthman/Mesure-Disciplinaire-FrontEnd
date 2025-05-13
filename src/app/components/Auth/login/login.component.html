@@ -1,0 +1,73 @@
+<div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+data-sidebar-position="fixed" data-header-position="fixed">
+
+
+<section class="vh-100">
+  <div class="container py-5 h-100">
+    <div class="row d-flex align-items-center justify-content-center h-100">
+      <p-toast 
+        [showTransformOptions]="'translateY(0%)'" 
+        [hideTransformOptions]="'translateY(100%)'"
+        [showTransitionOptions]="'500ms'" 
+        [hideTransitionOptions]="'500ms'"
+        position="top-center">
+      </p-toast>
+      <div class="col-md-8 col-lg-7 col-xl-6">
+        <img src="assets/images/backgrounds/login.png"
+          class="img-fluid" alt="Phone image">
+      </div>
+      <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1">
+        <form [formGroup]="loginForm" (ngSubmit)="login()">
+          <h3 class="text-center mb-5 "><b>Se Connecter</b></h3>
+          <!-- Email input -->
+          <div class="mb-3">
+            <label for="email" class="form-label">Email ou Identifiant</label>
+            <input type="email" class="form-control" id="email" aria-describedby="emailHelp" formControlName="emailorId"/>
+
+            <p class="text-danger fw-bold">
+              <span *ngIf="loginForm.controls['emailorId'].hasError('required') && loginForm.controls['emailorId'].touched">l'email ou l'identifiant requis</span>
+            </p> 
+  
+          </div>
+
+          <!-- Password input -->
+          <div class="mb-4">
+            <label for="password" class="form-label">Mot de passe</label>
+            <input type="password" class="form-control" id="password-field" formControlName="password" />
+            <i  toggle="#password-field" class="ti ti-eye field-icon toggle-password" (click)="togglePassword()"></i>
+            <p class="text-danger fw-bold">
+              <span *ngIf="loginForm.controls['password'].hasError('required') && loginForm.controls['password'].touched">Mot de passe requis</span>
+            </p>
+          </div>
+
+         
+
+          <!-- Submit button -->
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="form-check">
+              <input class="form-check-input primary" type="checkbox" value="" id="flexCheckChecked" checked>
+              <label class="form-check-label text-dark" for="flexCheckChecked">
+                Se souvenir de cet appareil.
+              </label>
+            </div>
+          </div>
+          
+          <input type="submit" 
+                value="Se connecter" 
+                class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2" 
+                [disabled]="loginForm.invalid"/>
+
+                <div class="d-flex align-items-center justify-content-center">
+                <p class="fs-4 mb-0 fw-bold">Vous n'avez pas de compte?</p>
+                <a type="submit" class="text-primary fw-bold ms-2" routerLink="/register">Créer un compte</a>
+              </div>
+             
+
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+</div>

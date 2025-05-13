@@ -1,0 +1,145 @@
+<p-toast  [baseZIndex]="1100" [autoZIndex]="true"></p-toast>
+            <div class='row mt-3'>
+                <div class="col-lg-5">
+                    <div class="card" style="margin: auto !important;">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="col-12 col-sm-auto">
+                                    <img *ngIf="employee.photo" [src]="baseUrl + employee.photo " alt="Profile Image" class="rounded-circle mb-3 border shadow-lg" style="width: 130px !important; height: 130px !important; object-fit: cover !important;">
+                                    <img *ngIf="!employee.photo" [src]="baseUrl + 'Profiles/user-1.jpg'" alt="Profile Image" class="rounded-circle mb-3 border shadow-lg" style="width: 130px !important; height: 130px !important; object-fit: cover !important;">
+                                </div>
+                                <div class="ms-4">
+                                    <h3>{{ employee.last_Name + " " +  employee.first_Name }}</h3>
+                                    <p class="text-body-secondary">{{ employee.id }}</p>
+                                </div>
+                            </div>
+                            <p-divider align="center" type="dashed">
+                                <b>Statistiques</b>
+                            </p-divider>
+                            <div class="mt-2 d-flex justify-content-between">
+                                <div class="text-center">
+                                    <p class="mb-1">Fautes</p>
+                                    <h4>{{ employee.faultsNumber }}</h4>
+                                </div>
+                                <div class="text-center">
+                                    <p class="mb-1">Demandes</p>
+                                    <h4>{{ employee.requestsNumber }}</h4>
+                                </div>
+                                <div class="text-center">
+                                    <p class="mb-1">Ancienneté </p>
+                                    <h4>{{ getYearsOfService(employee.hiring_Date) + " ans" }} </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div> 
+
+                    <div class="card mt-4" bis_skin_checked="1">                        
+                        <div class="card-body" bis_skin_checked="1">                       
+                          <div class="d-flex align-items-center mb-3" bis_skin_checked="1">
+                            <h3 class="fw-bolder lh-sm mb-5x me-1">Plus de détails </h3>
+                          </div>
+                          <h5>Position</h5>
+                          <p class="text-body-secondary">{{ employee.position }}</p>
+                          <h5>Date de recrutement </h5>
+                          <p class="text-body-secondary">{{ employee.hiring_Date | date:'yyyy-MM-dd' }}</p>
+                          <h5>Adresse</h5>
+                          <p class="text-body-secondary">{{ employee.address }}</p>
+                          <h5>Télèphone</h5>
+                          <p class="text-body-secondary">{{ employee.tel }}</p>
+                          <h5>Status Familiale</h5>
+                          <p class="text-body-secondary">Marié(e)</p>
+                         
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7 ">
+                <div class="mt-4"> 
+                    <p-timeline [value]="steps"  style="width: 100%; height: 100% !important;">
+                        <ng-template pTemplate="opposite" let-step> 
+                            <small class="p-text-secondary" >{{ getDate(step.label) }}</small>
+                        </ng-template>
+                        <ng-template pTemplate="marker" let-step style="background-color: transparent !important;">
+                            <span 
+                                [ngClass]="{'bg-primary text-white': selectedEntry === step,
+                                            'disabled-marker': isStatusExistes(step.label)
+                                }" 
+                                (click)="selectEntry(step)" 
+                                class="d-flex justify-content-center w-2rem h-2rem text-white border-circle z-1 shadow-1" 
+                                [style]="{  'width':'2rem' ,
+                                            'height':'2rem', 
+                                            'border-radius': '50%',
+                                            'box-shadow': '0 3px 5px #00000005, 0 0 2px #0000000d, 0 1px 4px #00000014',
+                                            'border-color': step.color,
+                                        }">
+                                    <i [ngClass]="{'text-white': selectedEntry === step,
+                                                    'text-dark': isStatusExistes(step.label)
+                                        }" 
+                                        class='align-self-center text-dark' [class]="step.icon" style="font-size: 18px;"> </i>
+                            </span>
+                        </ng-template>
+                        <ng-template pTemplate="content" let-step >
+                            <div style="width: 350px;" [ngClass]="{'s-card': selectedEntry === step,
+                                            'disabled-content': isStatusExistes(step.label)}">
+                                <h3>{{ step.status }}</h3>
+                                <p class="fs-9 text-body-secondary mb-5"> {{ getFault(step.label) }}</p>
+                            </div>
+                        </ng-template>
+                    </p-timeline>                
+                </div>
+            </div>
+        </div>
+
+
+        
+<!-- PV Schedualing -->
+
+<p-dialog 
+header="Header" 
+[(visible)]="schedualVisible" 
+[modal]="true" 
+[style]="{ width: '20rem',height:'23rem'  ,zIndex: 1050 }">
+    <ng-template pTemplate="header">
+        <div class="inline-flex align-items-center justify-content-center gap-2">
+            <span class="font-bold white-space-nowrap">
+                {{ title }}
+            </span>
+        </div>
+    </ng-template>
+
+    <div class="d-flex justify-content-center mt-2">
+        <div class="mb-3 ">
+            <label for="exampleInputEmail1" class="form-label">Date</label> <span *ngIf="!dates" class="text-danger">*</span>
+            
+            <br>
+            <p-calendar
+                *ngIf="label == 'map'"
+                [(ngModel)]="dates" 
+                [touchUI]="true" 
+                [readonlyInput]="true" 
+                selectionMode="multiple" 
+                appendTo="body"  
+                [showIcon]="true" 
+                icon="ti ti-calendar" 
+                inputStyleClass="form-control rounded-start-2" 
+                (onSelect)="onDateSelect($event)" 
+                (onClearClick)="clearSelection()">
+            </p-calendar>
+            
+            <p-calendar 
+                *ngIf="label == 'licenciement'"
+                [(ngModel)]="date" 
+                [touchUI]="true" 
+                [readonlyInput]="true" 
+                appendTo="body"  
+                [showIcon]="true" 
+                icon="ti ti-calendar" 
+                inputStyleClass="form-control rounded-start-2">
+            </p-calendar>
+        </div>
+    </div>    
+    <ng-template pTemplate="footer">
+        <p-button icon="ti ti-check" (click)="ValidMap()" label="Valider" styleClass="p-button-text"></p-button>
+        <p-button icon="ti ti-x" (click)="schedualVisible = false" label="Ignorer" styleClass="p-button-text p-button-danger"></p-button>
+  
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,44 @@
+
+<p-toast />
+<p-confirmPopup />
+
+<p-dialog [header]="'Demande N° ' + santion " 
+    [modal]="true" (onHide)="handleClose()" 
+    [(visible)]="visible" 
+    [maximizable]="true" 
+    [style]="{ width: '90%' , height: '90vh', overflow: 'hidden' }" 
+    [contentStyle]="{ overflow: 'auto' }" >
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class=" align-items-center ">
+                <p-steps [model]="items" [readonly]="false" [(activeIndex)]="activeIndex" (activeIndexChange)="onActiveIndexChange($event)"></p-steps>
+            </div>
+        </div>
+    </div>
+    <div style="margin-bottom: 80px !important;">
+        <router-outlet></router-outlet>
+    </div>
+
+     <nav class="custom-nav navbar navbar-expand">
+        <div class="navbar-nav">
+            <a *ngIf="! isProcessed" class="nav-link " (click)="refuseSanction($event)"  style="width: 150px !important; ">
+                <i  class="ti ti-x  fw-semibold" style="font-size: 25px;"></i><span class="fs-5 ms-2  "> Refuser</span>
+              </a>
+          <a class="nav-link " (click)="previousStep()" *ngIf="activeIndex != 0" style="width: 150px !important; ">
+            <i class="ti ti-chevron-left  fw-semibold" style="font-size: 25px;"></i><span class="fs-5 ms-2  "> Précedent</span>
+          </a>
+          <a class="nav-link" (click)="nextStep()" *ngIf="activeIndex != 2" style="width: 150px !important;">
+            <i class="ti ti-chevron-right  fw-semibold" style="font-size: 25px;"></i><span class="fs-5 ms-2 "> Suivant</span>
+          </a>
+          <a class="nav-link" *ngIf="activeIndex == 2 && !isProcessed  " (click)="validateSanction($event)" style="width: 150px !important;">
+            <i class="ti ti-check   fw-semibold" style="font-size: 25px;" ></i>
+            <span class="fs-5 ms-2 ">Valider</span> 
+          </a>
+        </div>
+      </nav>
+
+
+</p-dialog>
+
+

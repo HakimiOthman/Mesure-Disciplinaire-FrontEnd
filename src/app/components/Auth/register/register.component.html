@@ -1,0 +1,182 @@
+<div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+data-sidebar-position="fixed" data-header-position="fixed">
+
+
+<section class="vh-100">
+  <div class="container py-5 h-100">
+    <div class="row d-flex align-items-center justify-content-center h-100">
+      <p-toast 
+        [showTransformOptions]="'translateY(0%)'" 
+        [hideTransformOptions]="'translateY(100%)'"
+        [showTransitionOptions]="'500ms'" 
+        [hideTransitionOptions]="'500ms'"
+        position="top-center">
+      </p-toast>
+      <div class="col-md-8 col-lg-7 col-xl-6">
+        <img src="assets/images/backgrounds/login.png"
+          class="img-fluid" alt="Phone image">
+      </div>
+      <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1">
+        <form [formGroup]="registerForm" (ngSubmit)="register()">
+          <div class="mb-3">
+              <label for="id" class="form-label">TE</label>
+              <input placeholder="TEXXXXX" type="text" class="form-control" id="id" aria-describedby="textHelxèp" value="TE" formControlName="id">
+          </div>
+          <p class="text-danger fw-bold">
+              <span *ngIf="registerForm.controls['id'].hasError('required') && registerForm.controls['id'].touched">Identifiant requis</span>
+              <span *ngIf="registerForm.controls['id'].hasError('pattern') && registerForm.controls['id'].touched">Identifiant doit commencer par "te"</span>
+          </p>
+
+        <div class="mb-3">
+          <label for="lastName" class="form-label">Nom</label>
+          <input type="text" class="form-control" id="lastName" aria-describedby="textHelp" formControlName="lastName">
+        </div>
+        <p class="text-danger fw-bold">
+          <span *ngIf="registerForm.controls['lastName'].hasError('required') && registerForm.controls['lastName'].touched">Nom requis</span>
+          <span *ngIf="registerForm.controls['lastName'].hasError('pattern') && registerForm.controls['lastName'].touched">Le nom ne doit pas contenir de chiffres</span>
+        </p>
+
+        <div class="mb-3">
+          <label for="firstName" class="form-label">Prénom</label>
+          <input type="text" class="form-control" id="firstName" aria-describedby="textHelp" formControlName="firstName">
+        </div>
+        <p class="text-danger fw-bold">
+          <span *ngIf="registerForm.controls['firstName'].hasError('required') && registerForm.controls['firstName'].touched">Prénom requis</span>
+          <span *ngIf="registerForm.controls['firstName'].hasError('pattern') && registerForm.controls['firstName'].touched">Le prénom ne doit pas contenir de chiffres</span>
+        </p>
+        <div class="mb-3">
+          <label for="email" class="form-label">Addresse email</label>
+          <input type="email" class="form-control" id="email" aria-describedby="emailHelp" formControlName="email">
+        </div>
+        <p class="text-danger fw-bold">
+          <span *ngIf="registerForm.controls['email'].hasError('required') && registerForm.controls['email'].touched">Adresse email requis</span>
+          <span *ngIf="registerForm.controls['email'].hasError('pattern') && registerForm.controls['email'].touched">Le format de l'adresse email inacceptable</span>
+        </p>
+
+        <div class="mb-4">
+          <label for="password" class="form-label">Mot de passe</label>
+          <input type="password" class="form-control" id="password" formControlName="password">
+          <p class="text-danger fw-bold">
+            <span *ngIf="registerForm.controls['password'].hasError('required') && registerForm.controls['passwordConf'].touched">mot de passe requis </span>
+            <span *ngIf="registerForm.controls['password'].hasError('pattern')"> Le Mot de passe doit contenir au moin un chiffres et au moins 8 caracteres</span>
+          </p>
+        </div>
+        <div class="mb-4">
+          <label for="passwordConf" class="form-label">Confirmation mot de passe</label>
+          <input type="password" class="form-control" id="passwordConf" formControlName="passwordConf">
+        </div>
+        <p class="text-danger fw-bold">
+          <span *ngIf="registerForm.controls['passwordConf'].hasError('required') && registerForm.controls['passwordConf'].touched"> Confirmation de mot de passe requise </span>
+          <span *ngIf="registerForm.controls['passwordConf'].hasError('confirmedValidator')"> Les mots de passe ne correspondent pas </span>
+        </p>
+        <button class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2" 
+        [disabled]="registerForm.invalid">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" 
+        [class.d-none]="!submitted">
+        </span>
+        S'inscrire</button>
+        <div class="d-flex align-items-center justify-content-center">
+          <p class="fs-4 mb-0 fw-bold">Vous avez déja un compte?</p>
+          <a class="text-primary fw-bold ms-2" routerLink="/login" >Se connecter</a>
+        </div>
+      </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+</div>
+
+
+<!-- <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <div
+      class="position-relative overflow-hidden radial-gradient min-vh-100 d-flex align-items-center justify-content-center">
+      <div class="d-flex align-items-center justify-content-center w-100">
+        <div class="row justify-content-center w-100">
+          <div class="col-sm-8  col-md-8 col-lg-6 col-xxl-3">
+            <div class="card my-4">
+              <div class="card-body">
+                <a href="./index.html" class="text-nowrap logo-img text-center d-block py-3 w-100">
+                  <img src="../assets/images/logos/logo3.png" width="180" alt="">
+                </a>
+                <p class="text-center">Your Social Campaigns</p> 
+                <p-toast></p-toast>
+                <div class="alert alert-danger" role="alert" *ngIf="requestResponse.length>0">
+                    {{ requestResponse }}
+                  </div>
+                  <div class="alert alert-success" role="alert" *ngIf="requestResponseSuccess.length>0">
+                    {{requestResponseSuccess}}
+                  </div>
+                <form [formGroup]="registerForm" (ngSubmit)="register()">
+                    <div class="mb-3">
+                        <label for="id" class="form-label">TE</label>
+                        <input placeholder="TEXXXXX" type="text" class="form-control" id="id" aria-describedby="textHelxèp" value="TE" formControlName="id">
+                    </div>
+                    <p class="text-danger fw-bold">
+                        <span *ngIf="registerForm.controls['id'].hasError('required') && registerForm.controls['id'].touched">Identifiant requis</span>
+                        <span *ngIf="registerForm.controls['id'].hasError('pattern') && registerForm.controls['id'].touched">Identifiant doit commencer par "te"</span>
+                    </p>
+    
+                  <div class="mb-3">
+                    <label for="lastName" class="form-label">Nom</label>
+                    <input type="text" class="form-control" id="lastName" aria-describedby="textHelp" formControlName="lastName">
+                  </div>
+                  <p class="text-danger fw-bold">
+                    <span *ngIf="registerForm.controls['lastName'].hasError('required') && registerForm.controls['lastName'].touched">Nom requis</span>
+                    <span *ngIf="registerForm.controls['lastName'].hasError('pattern') && registerForm.controls['lastName'].touched">Le nom ne doit pas contenir de chiffres</span>
+                  </p>
+
+                  <div class="mb-3">
+                    <label for="firstName" class="form-label">Prénom</label>
+                    <input type="text" class="form-control" id="firstName" aria-describedby="textHelp" formControlName="firstName">
+                  </div>
+                  <p class="text-danger fw-bold">
+                    <span *ngIf="registerForm.controls['firstName'].hasError('required') && registerForm.controls['firstName'].touched">Prénom requis</span>
+                    <span *ngIf="registerForm.controls['firstName'].hasError('pattern') && registerForm.controls['firstName'].touched">Le prénom ne doit pas contenir de chiffres</span>
+                  </p>
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Addresse email</label>
+                    <input type="email" class="form-control" id="email" aria-describedby="emailHelp" formControlName="email">
+                  </div>
+                  <p class="text-danger fw-bold">
+                    <span *ngIf="registerForm.controls['email'].hasError('required') && registerForm.controls['email'].touched">Adresse email requis</span>
+                    <span *ngIf="registerForm.controls['email'].hasError('pattern') && registerForm.controls['email'].touched">Le format de l'adresse email inacceptable</span>
+                  </p>
+
+                  <div class="mb-4">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="password" formControlName="password">
+                    <p class="text-danger fw-bold">
+                      <span *ngIf="registerForm.controls['password'].hasError('required') && registerForm.controls['passwordConf'].touched">mot de passe requis </span>
+                      <span *ngIf="registerForm.controls['password'].hasError('pattern')"> Le Mot de passe doit contenir au moin un chiffres et au moins 8 caracteres</span>
+                    </p>
+                  </div>
+                  <div class="mb-4">
+                    <label for="passwordConf" class="form-label">Confirmation mot de passe</label>
+                    <input type="password" class="form-control" id="passwordConf" formControlName="passwordConf">
+                  </div>
+                  <p class="text-danger fw-bold">
+                    <span *ngIf="registerForm.controls['passwordConf'].hasError('required') && registerForm.controls['passwordConf'].touched"> Confirmation de mot de passe requise </span>
+                    <span *ngIf="registerForm.controls['passwordConf'].hasError('confirmedValidator')"> Les mots de passe ne correspondent pas </span>
+                  </p>
+                  <button class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2" 
+                  [disabled]="registerForm.invalid">
+                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" 
+                  [class.d-none]="!submitted">
+                  </span>
+                  S'inscrire</button>
+                  <div class="d-flex align-items-center justify-content-center">
+                    <p class="fs-4 mb-0 fw-bold">Vous avez déja un compte?</p>
+                    <a class="text-primary fw-bold ms-2" routerLink="/login" >Se connecter</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+   -->
