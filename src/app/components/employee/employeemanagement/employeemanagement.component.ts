@@ -199,7 +199,11 @@ export class EmployeemanagementComponent {
                 business_Unit: element[12] ? element[12] : '',
                 segment: element[13] ? element[13] : '',
                 local_Job_Title: element[14] ? element[14] : '',
-                hiring_Date: new Date(element[15]) ? new Date(element[15]) : ''
+                hiring_Date: new Date(element[15]) ? new Date(element[15]) : '',
+                supervisor: element[16] ? element[16] : '',
+                account_Status: element[17]? element[17] : '',
+                role: element[18]? element[18] : ''
+
               })) as AddUser[];
 
             console.log(users);

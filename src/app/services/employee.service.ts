@@ -29,7 +29,7 @@ export class EmployeeService {
   }
   deleteEmployee(id: string) {
     console.log('next step ')
-    return this.http.delete(this.url + 'User/' + id);
+    return this.http.delete(this.url + 'User/removeUser/' + id);
   }
 
   getEmployeeWithStatistics(id: string) {

@@ -3,6 +3,7 @@ export interface AddUser {
     gender: string;
     last_Name: string;
     first_Name: string;
+    email: string | null;
     address: string;
     tel: string;
     status: string;
@@ -15,8 +16,7 @@ export interface AddUser {
     local_Job_Title: string;
     hiring_Date: Date;
     supervisor: string | null;
-    email: string | null;
     account_Status: string;
     password: string | null;
-    role: string ; 
+    role: string;
 }
