@@ -146,7 +146,7 @@ export class EmployeemanagementComponent {
   }
 
   // Fetch File  : 
-  async importUsers() {
+  async importEmployees() {
     if (this.pondFiles && this.pondFiles.length > 0) {
       for (var file of this.pondFiles) {
         file = file as File;
@@ -182,38 +182,41 @@ export class EmployeemanagementComponent {
               this.messageService.add({ key: 'file', severity: 'error', summary: "Importation avec erreur", life: 3000, detail: "Quelques informations n'ont pas été importés, vérifiez les données du fichier " + filename + " et réessayez" });
             }
           } else {
-            const users = jsonData.filter((row: any) => row.length > 0)
+            const employees = jsonData
+              .filter((row: any) => row.length > 0)
               .map((element: any) => ({
                 id: element[0],
-                cin: element[1] ? element[1] : '',
-                first_Name: element[2] ? element[2] : '',
-                last_Name: element[3] ? element[3] : '',
-                email: element[4] ? element[4] : '',
-                password: element[5] ? generatePassword(10) : '',
-                gender: element[6] ? element[6] : '',
-                address: element[7] ? element[7] : '',
-                tel: element[8] ? element[8].toString() : '',
-                position: element[9] ? element[9] : '',
-                site: element[10] ? element[10] : '',
-                department: element[11] ? element[11] : '',
-                business_Unit: element[12] ? element[12] : '',
-                segment: element[13] ? element[13] : '',
-                local_Job_Title: element[14] ? element[14] : '',
-                hiring_Date: new Date(element[15]) ? new Date(element[15]) : '',
-                supervisor: element[16] ? element[16] : '',
-                account_Status: element[17]? element[17] : '',
-                role: element[18]? element[18] : ''
+                cin: element[1] ?? '',
+                gender: element[2] ?? '',
+                last_Name: element[3] ?? '',
+                first_Name: element[4] ?? '',
+                address: element[5] ?? '',
+                tel: element[6]?.toString() ?? '',
+                position: element[7] ?? '',
+                site: element[8] ?? '',
+                department: element[9] ?? '',
+                business_Unit: element[10] ?? '',
+                segment: element[11] ?? '',
+                local_Job_Title: element[12] ?? '',
+                hiring_Date: element[13] ? new Date(element[13]) : new Date(),
+                email: element[14] ?? '',
+                password: element[15] ?? '',
+                status: element[16] ?? '',
+                supervisorId: element[17] ?? '',
+                withAccount: element[18] ?? false,
+                account_status: element[19] ?? '',
+                role: element[20] ?? ''
+              })) as Employee[];
 
-              })) as AddUser[];
 
-            console.log(users);
+            console.log(employees);
             //modifier
-            if (users.length > 0) {
-              console.log(users);
+            if (employees.length > 0) {
+              console.log(employees);
 
               try {
                 // Await the promise to get the actual boolean result
-                const success = await this.userService.addMultiUsers(users);
+                const success = await this.employeeService.addMultiEmployees(employees);
 
                 if (success) {
                   this.messageService.add({
@@ -247,7 +250,7 @@ export class EmployeemanagementComponent {
               this.messageService.add({
                 key: 'file',
                 severity: 'warn',
-                summary: "Aucun utilisateur n'a été importé",
+                summary: "Aucun employer n'a été importé",
                 life: 3000,
                 detail: "Vérifiez les données du fichier " + filename + " et réessayez"
               });

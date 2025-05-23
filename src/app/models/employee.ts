@@ -14,7 +14,11 @@ export interface Employee {
     local_Job_Title: string;
     hiring_Date: Date;
     email: string;
+    password: string;
     status: string;
-    supervisor : any ; 
-    contract_Type: string;
+    supervisorId : string ; 
+    // contract_Type: string;
+    withAccount: boolean;
+    account_status: string;
+    role: string;
 }

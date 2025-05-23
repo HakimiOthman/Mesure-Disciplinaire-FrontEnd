@@ -7,17 +7,93 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class EmployeeService {
-  private url = 'https://localhost:7155/api/'
+  private url = 'https://localhost:7155/api/Employee'
 
   constructor(private http: HttpClient) { }
 
   getEmployees(): Observable<Employee[]> {
-    return this.http.get<Employee[]>(this.url + 'Employee');
+    return this.http.get<Employee[]>(this.url);
+  }
+  getEmployeeById(id: string) {
+    return this.http.get<Employee>(this.url + '/' + id);
   }
   getEmployeesByBU(bu: string): Observable<Employee[]> {
-    const buUrl = `${this.url}Employee/BU?bu=${encodeURIComponent(bu)}`;
+    const buUrl = `${this.url}/BU?bu=${encodeURIComponent(bu)}`;
     return this.http.get<Employee[]>(buUrl)
   }
+  addEmployee(emp: Employee) {
+    const formData = new FormData();
+    console.log("objects")
+    console.log("object to send  : ", emp)
+
+    formData.append('Id', emp.id);
+    formData.append('CIN', emp.cin);
+    formData.append('Gender', emp.gender);
+    formData.append('First_Name', emp.first_Name);
+    formData.append('Last_Name', emp.last_Name);
+    formData.append('Address', emp.address);
+    if (emp.email)
+      formData.append('Email', emp.email);
+    formData.append('Hiring_Date', emp.hiring_Date.toString());
+    if (emp.supervisorId)
+      formData.append('SupervisorId', emp.supervisorId);
+    formData.append('Tel', emp.tel);
+    formData.append('status', emp.status);
+    formData.append('Position', emp.position);
+    formData.append('Local_Job_Title', emp.local_Job_Title);
+    formData.append('Site', emp.site);
+    formData.append('Department', emp.department);
+    formData.append('Business_Unit', emp.business_Unit);
+    formData.append('Segment', emp.segment);
+    formData.append('password', emp.password);
+    formData.append('role', emp.role);
+    formData.append('withAccount', emp.withAccount.toString());
+    formData.append('account_status', emp.account_status);
+
+
+    // formData.append('contract_Type', emp.contract_Type);s
+    console.log("object to send  : ", formData)
+      ;
+    return this.http.post(this.url, formData);
+  }
+  addMultiEmployees(employees: Employee[]): Promise<boolean> {
+    console.log(employees);
+    return this.http.post<boolean>(this.url + '/addMultiple', employees)
+      .toPromise()
+      .then(() => true)
+      .catch(err => {
+        console.error("HTTP Error:", err);
+        return false;
+      });
+  }
+
+
+
+  // async addMultiEmployees(employees: Employee[]): Promise<boolean> {
+  //   try {
+  //     // Use Promise.all to wait for all requests to complete
+  //     const results = await Promise.all(employees.map(employees => {
+  //       return new Promise<boolean>((resolve) => {
+  //         this.http.post(`${this.url}/addMultiple`, employees).subscribe(
+  //           (response) => {
+  //             console.log(response);
+  //             resolve(true); // Request succeeded
+  //           },
+  //           (error) => {
+  //             console.log("error in service multi ", error);
+  //             resolve(false); // Request failed
+  //           }
+  //         );
+  //       });
+  //     }));
+
+  //     // Check if any requests failed
+  //     return !results.includes(false);
+  //   } catch (error) {
+  //     console.error("Error in addMultiUsers:", error);
+  //     return false;
+  //   }
+  // }
   getEmployeesBasedOnRole(role: string, bu?: string): Observable<Employee[]> {
     if (role === 'superadmin') {
       return this.getEmployees();
@@ -29,7 +105,7 @@ export class EmployeeService {
   }
   deleteEmployee(id: string) {
     console.log('next step ')
-    return this.http.delete(this.url + 'User/removeUser/' + id);
+    return this.http.delete(this.url + '/removeUser/' + id);
   }
 
   getEmployeeWithStatistics(id: string) {
@@ -51,7 +127,7 @@ export class EmployeeService {
     return withErrors;
   }
 
-  getArabicInfo(sanctionId: number ): Observable<any> {
+  getArabicInfo(sanctionId: number): Observable<any> {
     return this.http.get<any>(this.url + 'Employee/getArInfo?sanctionId=' + sanctionId);
   }
 }
