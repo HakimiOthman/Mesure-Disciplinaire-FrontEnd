@@ -89,6 +89,7 @@ export class EmployeemanagementComponent {
 
 
   confirm1(event: Event, id: string) {
+    console.log('data')
     this.confirmationService.confirm({
       target: event.target as EventTarget,
       message: 'Are you sure you want to proceed?',
@@ -101,6 +102,7 @@ export class EmployeemanagementComponent {
 
         }, (error) => {
           console.log(error)
+
           this.messageService.add({ severity: 'error', summary: 'Erreur', detail: "Une erreur est survenue lors de l'exécution de l'opération. ", life: 3000 });
         });
       }

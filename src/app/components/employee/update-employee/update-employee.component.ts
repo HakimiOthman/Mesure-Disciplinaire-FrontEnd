@@ -207,7 +207,7 @@ export class UpdateEmployeeComponent {
           if( this.updateEmployeeForm.get('withAccount')!.value === false){
               employee = {
                 ...rest,
-                account_Status: 'Supprimé',
+                account_Status: '',
               };
               console.log('account info ',accountInfo)
               console.log('rest  : ',rest)

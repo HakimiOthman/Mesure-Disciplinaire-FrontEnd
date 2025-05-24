@@ -48,7 +48,7 @@ export class EmployeeService {
     formData.append('password', emp.password);
     formData.append('role', emp.role);
     formData.append('withAccount', emp.withAccount.toString());
-    formData.append('account_status', emp.account_status);
+    formData.append('account_Status', emp.account_status);
 
 
     // formData.append('contract_Type', emp.contract_Type);s
@@ -104,8 +104,8 @@ export class EmployeeService {
     }
   }
   deleteEmployee(id: string) {
-    console.log('next step ')
-    return this.http.delete(this.url + '/removeUser/' + id);
+    // console.log('next step ')
+    return this.http.delete(this.url + '/removeEmployee/' + id);
   }
 
   getEmployeeWithStatistics(id: string) {
