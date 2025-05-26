@@ -6,7 +6,10 @@ import { FilePondComponent } from 'ngx-filepond';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { generatePassword } from 'src/app/helpers/functions';
 import { AddUser } from 'src/app/models/add-user';
+import { Employee } from 'src/app/models/employee';
 import { UserService } from 'src/app/services/user.service';
+import { EmployeeService } from 'src/app/services/employee.service';
+import { quotes } from 'html2canvas/dist/types/css/property-descriptors/quotes';
 
 @Component({
   selector: 'app-update-employee',
@@ -16,7 +19,7 @@ import { UserService } from 'src/app/services/user.service';
 })
 export class UpdateEmployeeComponent {
   id : string  = ''; 
-  employee!: AddUser ; 
+  employee!: Employee ; 
   password_test: string = ''; 
   photo?:File ;
   // pondFiles: FilePondOptions["files"] = [
@@ -88,7 +91,8 @@ export class UpdateEmployeeComponent {
     first_Name: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z\s]*$/)]),
     address : new FormControl('', [Validators.required]),
     tel : new FormControl('', [Validators.required]),
-    dob : new FormControl('', [Validators.required]),
+    birth_date:new FormControl("2000-05-15", [Validators.required]),
+    status: new FormControl("Célibataire",[Validators.required]),
     id: new FormControl('', [Validators.required, Validators.pattern(/^te.*/i)]),
     position : new FormControl('Directeur général', [Validators.required]),
     site : new FormControl('TACI', [Validators.required]),
@@ -100,14 +104,15 @@ export class UpdateEmployeeComponent {
     withAccount : new FormControl(false),
     accountInfo : new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
-    account_Status: new FormControl('Active', [Validators.required]),
+    account_status: new FormControl('Active', [Validators.required]),
     password: new FormControl(this.password_test , [ Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
     role: new FormControl('guest',[Validators.required]),
     send: new FormControl(true, [Validators.required]) 
     })
+
   });
 
-  constructor(private route: ActivatedRoute , private confirmationService: ConfirmationService, private messageService: MessageService, private userService:UserService, private router:Router){
+  constructor(private route: ActivatedRoute , private confirmationService: ConfirmationService, private messageService: MessageService, private userService:UserService, private router:Router,private employeeService:EmployeeService){
     this.updateEmployeeForm.get('withAccount')!.valueChanges.subscribe(value => {
       const accountInfoGroup = this.updateEmployeeForm.get('accountInfo') as FormGroup;
       if (value) {
@@ -123,7 +128,7 @@ export class UpdateEmployeeComponent {
     this.id = this.route.snapshot.params['id'];
     var imageUrl ='assets/images/profile/user-1.jpg';
     try{
-      const response = await this.userService.getUserDetails(this.id).toPromise()
+      const response = await this.employeeService.getEmployeeById(this.id).toPromise()
       .then((response: any) =>{
         this.employee = response
         console.log(this.employee)
@@ -153,23 +158,31 @@ export class UpdateEmployeeComponent {
         business_Unit: this.employee.business_Unit,
         segment: this.employee.segment,
         local_Job_Title: this.employee.local_Job_Title,
-        hiring_Date: this.employee.hiring_Date?  this.employee.hiring_Date.toString().slice(0, 10) : ''
+        hiring_Date: this.employee.hiring_Date?  this.employee.hiring_Date.toString().slice(0, 10) : '',
+        birth_date: this.employee.birth_date? this.employee.birth_date.toString().slice(0, 10) : '',
+        withAccount:this.employee.withAccount,
+        email: this.employee.email,
+        account_status: this.employee.account_status,
+        role: this.employee.role,
       });
-      if( this.employee.account_Status !="Supprimé")
-      {
-        this.updateEmployeeForm.patchValue({
-          withAccount: true
-        })
-        this.accountInfo.patchValue({
-          email: this.employee.email,
-          account_Status: this.employee.account_Status,
-          role : this.employee.role
-        })
+      console.log();
 
-      }else{
+    
+      // if( this.employee.account_status !="Supprimé")
+      // {
+      //   this.updateEmployeeForm.patchValue({
+      //     withAccount: true
+      //   })
+      //   this.accountInfo.patchValue({
+      //     email: this.employee.email,
+      //     account_Status: this.employee.account_status,
+      //     role : this.employee.role
+      //   })
+
+      // }else{
 
       
-      }
+      // }
     }catch (error){
       console.log(error)
     }
@@ -207,7 +220,7 @@ export class UpdateEmployeeComponent {
           if( this.updateEmployeeForm.get('withAccount')!.value === false){
               employee = {
                 ...rest,
-                account_Status: '',
+                withAccount: false,
               };
               console.log('account info ',accountInfo)
               console.log('rest  : ',rest)
@@ -231,8 +244,9 @@ export class UpdateEmployeeComponent {
              }
             }
             console.log('Employee : ' ,  employee)
+            console.log("ana hnaaaaa")
             console.log('photo : ' , this.photo)
-            this.userService.updateUser(this.employee.id, this.photo , employee ).subscribe(
+            this.employeeService.updateEmployee(this.employee.id, employee ).subscribe(
               (response) => {
                 console.log(response);
                 this.router.navigate(['/dashboard/employee-management'])

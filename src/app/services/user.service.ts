@@ -46,8 +46,8 @@ export class UserService {
     if( user.password)
       formData.append('Password', user.password);
     formData.append('Hiring_Date', user.hiring_Date.toString());
-    if( user.supervisor)
-      formData.append('SupervisorId', user.supervisor ); 
+    if( user.supervisorId)
+      formData.append('SupervisorId', user.supervisorId ); 
     formData.append('Gender', user.gender);
     formData.append('Tel', user.tel);
     formData.append('status', user.status);
@@ -57,7 +57,7 @@ export class UserService {
     formData.append('Department', user.department);
     formData.append('Business_Unit', user.business_Unit);
     formData.append('Segment', user.segment);
-    formData.append('Account_Status', user.account_Status);
+    formData.append('Account_Status', user.account_status);
     formData.append('Role', user.role);
     console.log("object to send  : ",formData)
     ;
@@ -98,7 +98,7 @@ export class UserService {
     formData.append('Department', user.department);
     formData.append('Business_Unit', user.business_Unit);
     formData.append('Segment', user.segment);
-    formData.append('Account_Status', user.account_Status);
+    formData.append('Account_Status', user.account_status);
     formData.append('Role', user.role);
     console.log("object to send  : ",user.role)
     ;

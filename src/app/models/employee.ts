@@ -15,6 +15,7 @@ export interface Employee {
     hiring_Date: Date;
     email: string;
     password: string;
+    birth_date:Date;
     status: string;
     supervisorId : string ; 
     // contract_Type: string;

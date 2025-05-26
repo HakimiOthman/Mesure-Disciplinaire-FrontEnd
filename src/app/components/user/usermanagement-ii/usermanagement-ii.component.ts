@@ -141,7 +141,7 @@ export class UsermanagementIIComponent {
 
   async defineUser(user: AddUser){
     this.currentUser = user; 
-    this.isActive = user.account_Status == 'Active' ? true : false;
+    this.isActive = user.account_status == 'Active' ? true : false;
     this.visible = true;
   }
 

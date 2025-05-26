@@ -1,13 +1,11 @@
 export interface AddUser {
+   id: string;
     cin: string;
     gender: string;
     last_Name: string;
     first_Name: string;
-    email: string | null;
     address: string;
     tel: string;
-    status: string;
-    id: string;
     position: string;
     site: string;
     department: string;
@@ -15,8 +13,16 @@ export interface AddUser {
     segment: string;
     local_Job_Title: string;
     hiring_Date: Date;
-    supervisor: string | null;
-    account_Status: string;
-    password: string | null;
+    email: string;
+    password: string;
+    status: string;
+    supervisorId : string ; 
+    // contract_Type: string;
+    withAccount: boolean;
+    account_status: string;
     role: string;
+    // photo: File;
+    // creation_date: Date;
+    // deleted: boolean;
+
 }

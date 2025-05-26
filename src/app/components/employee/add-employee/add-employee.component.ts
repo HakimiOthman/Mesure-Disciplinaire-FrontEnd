@@ -75,6 +75,7 @@ export class AddEmployeeComponent {
     segment: new FormControl('SI', [Validators.required]),
     local_Job_Title: new FormControl('TPLI', [Validators.required]),
     hiring_Date: new FormControl("2024-05-15", [Validators.required]),
+    birth_date: new FormControl("2024-05-15", [Validators.required]),
     supervisor: new FormControl<object | null>(null),
     // contract_type: new FormControl('', [Validators.required]),
     withAccount: new FormControl(false),
@@ -140,49 +141,49 @@ export class AddEmployeeComponent {
     if (this.otherControl.invalid) {
       this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
     }
-  else {
-    console.log("=====> Form : ", this.addEmployeeForm.value);
-    this.addEmployeeForm.value.supervisor = this.addEmployeeForm.value.supervisor?.id;
-    var employee: any = {};
-    var send: boolean = false;
-    const { accountInfo, ...rest } = this.addEmployeeForm.value;
-    if (this.addEmployeeForm.get('withAccount')!.value === false) {
-      employee = {
-        ...rest,
-        account_Status: '',
-
-      };
-    } else {
-      if (!this.accountInfo.invalid) {
-        const { email, password, account_Status, role } = this.addEmployeeForm.value.accountInfo;
-        send = this.addEmployeeForm.value.accountInfo.send;
+    else {
+      console.log("=====> Form : ", this.addEmployeeForm.value);
+      this.addEmployeeForm.value.supervisor = this.addEmployeeForm.value.supervisor?.id;
+      var employee: any = {};
+      var send: boolean = false;
+      const { accountInfo, ...rest } = this.addEmployeeForm.value;
+      if (this.addEmployeeForm.get('withAccount')!.value === false) {
         employee = {
           ...rest,
-          email,
-          password,
-          account_Status,
-          role
-        };
-        send = this.addEmployeeForm.value.accountInfo.send;
-      } else {
-        this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
-        return;
-      }
-    }
-    console.log(employee);
-    this.employeeService.addEmployee(employee).subscribe((response) => {
-      setTimeout(() => {
-        this.messageService.add({ severity: 'success', summary: 'Operation réussie', detail: "L'employée est ajouté avec succés, Verifier la liste des employés" });
-      }, 2000);
-      console.log("response", response);
-      this.router.navigate(['/dashboard/employee-management']);
-    }, (error) => {
-      console.log(error)
-      console.log('employee ', employee);
-      this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'cet utilisateur existe déjà !' });
+          account_Status: '',
 
-    });
-  }
+        };
+      } else {
+        if (!this.accountInfo.invalid) {
+          const { email, password, account_Status, role } = this.addEmployeeForm.value.accountInfo;
+          send = this.addEmployeeForm.value.accountInfo.send;
+          employee = {
+            ...rest,
+            email,
+            password,
+            account_Status,
+            role
+          };
+          send = this.addEmployeeForm.value.accountInfo.send;
+        } else {
+          this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
+          return;
+        }
+      }
+      // console.log(employee);
+      this.employeeService.addEmployee(employee).subscribe((response) => {
+        setTimeout(() => {
+          this.messageService.add({ severity: 'success', summary: 'Operation réussie', detail: "L'employée est ajouté avec succés, Verifier la liste des employés" });
+        }, 2000);
+        console.log("response", response);
+        this.router.navigate(['/dashboard/employee-management']);
+      }, (error) => {
+        console.log(error)
+        console.log('employee ', employee);
+        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'cet utilisateur existe déjà !' });
+
+      });
+    }
 
 
   }
@@ -194,20 +195,20 @@ export class AddEmployeeComponent {
   }
 
   // autocomplete supervisor's field 
-  filterEmployee(event:any){
+  filterEmployee(event: any) {
     let filtered: any[] = [];
-        let query = event.query;
+    let query = event.query;
 
-        for (let i = 0; i < this.employees.length; i++) {
-            let employee = this.employees[i];
-            if (employee.last_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
-                || employee.first_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
-                || employee.id.toLowerCase().indexOf(query.toLowerCase()) == 0  
-            ) {
-                filtered.push(employee);
-            }
-        }
-        this.filtredEmployees = filtered;
+    for (let i = 0; i < this.employees.length; i++) {
+      let employee = this.employees[i];
+      if (employee.last_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
+        || employee.first_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
+        || employee.id.toLowerCase().indexOf(query.toLowerCase()) == 0
+      ) {
+        filtered.push(employee);
+      }
+    }
+    this.filtredEmployees = filtered;
   }
   // private url = 'https://localhost:7155/api/User'
   // getUsers(event:any) {

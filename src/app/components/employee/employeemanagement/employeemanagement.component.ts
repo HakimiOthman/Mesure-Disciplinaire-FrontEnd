@@ -207,7 +207,8 @@ export class EmployeemanagementComponent {
                 supervisorId: element[17] ?? '',
                 withAccount: element[18] ?? false,
                 account_status: element[19] ?? '',
-                role: element[20] ?? ''
+                role: element[20] ?? '',
+                birth_date:element[21] ?? ''
               })) as Employee[];
 
 
