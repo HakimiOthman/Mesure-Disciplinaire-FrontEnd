@@ -127,7 +127,7 @@
                   <option value="Veuve">Veuve</option>
                 </select>
               </div>
-              
+
             </div>
           </div>
         </div>
@@ -221,6 +221,28 @@
                     d'embauche requise</span>
 
                 </p>
+              </div>
+              <div class="mb-3 col-md-12">
+                <label for="exampleInputEmail1" class="form-label">Superviseur </label>
+
+                <p-autoComplete styleClass="w-100" formControlName="supervisor"
+                  inputStyleClass="form-control rounded-start-2 " [suggestions]="filtredEmployees"
+                  (completeMethod)="filterEmployee($event)" field="id" [dropdown]="true">
+                  <ng-template let-employee pTemplate="item">
+                    <div class="d-flex align-items-center gap-2">
+                      <img *ngIf="! employee.photo" src='https://localhost:7155/Profiles/user-1.jpg'
+                        class="rounded-circle" style="width: 60px;" alt="Avatar" />
+                      <img *ngIf="employee.photo" [src]="'https://localhost:7155/' + employee.photo"
+                        class="rounded-circle" style="width: 60px; height: 60px;" alt="Avatar" />
+                      <div>
+                        <h5 class="card-title">{{employee.last_Name + " " + employee.first_Name}} </h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ employee.id }}</h6>
+                      </div>
+                    </div>
+
+                  </ng-template>
+                </p-autoComplete>
+
               </div>
             </div>
           </div>

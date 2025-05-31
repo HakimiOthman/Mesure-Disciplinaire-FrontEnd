@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { DynamicDialogConfig } from 'primeng/dynamicdialog';
-import { AddUser } from 'src/app/models/add-user';
+import { User } from 'src/app/models/user';
 import { NotificationService } from 'src/app/services/notification/notification.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -10,7 +10,7 @@ import { UserService } from 'src/app/services/user.service';
   styleUrls: ['./details-user.component.css']
 })
 export class DetailsUserComponent {
-  user?: AddUser ; // @Input() 
+  user?: User ; // @Input() 
   @Input() isActive?: boolean ;
   @Input() profile : string = "superadmin";
   profiles: { [key:string] : any} = {
@@ -24,7 +24,7 @@ export class DetailsUserComponent {
   async ngOnInit(){
     // console.log("=======> id : ", this.config.data.id)
     await this.userService.getUserDetails(this.config.data.id).subscribe((user: any) => {
-      this.user =  user as AddUser ; 
+      this.user =  user as User ; 
       console.log("result : ", this.user )
     });
     console.log("profile ",this.profiles[this.profile].value)

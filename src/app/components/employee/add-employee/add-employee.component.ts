@@ -8,6 +8,7 @@ import { Employee } from 'src/app/models/employee';
 import { AddUser } from 'src/app/models/add-user';
 import { EmployeeService } from 'src/app/services/employee.service';
 import { HttpClient } from '@angular/common/http';
+import { AddEmployeeWithAccountPayload } from 'src/app/models/AddEmployeeWithAccountPayload';
 
 
 @Component({
@@ -76,12 +77,13 @@ export class AddEmployeeComponent {
     local_Job_Title: new FormControl('TPLI', [Validators.required]),
     hiring_Date: new FormControl("2024-05-15", [Validators.required]),
     birth_date: new FormControl("2024-05-15", [Validators.required]),
-    supervisor: new FormControl<object | null>(null),
+    supervisor: new FormControl<object | null | string>(null),
+    supervisorId: new FormControl<null | string>(null),
     // contract_type: new FormControl('', [Validators.required]),
     withAccount: new FormControl(false),
     accountInfo: new FormGroup({
       email: new FormControl('', [Validators.required, Validators.pattern(/.+@te\.com$/)]),
-      account_Status: new FormControl('Active', [Validators.required]),
+      account_status: new FormControl('Active', [Validators.required]),
       password: new FormControl(this.password_test, [Validators.required, Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
       role: new FormControl('guest', [Validators.required]),
       send: new FormControl(true, [Validators.required])
@@ -136,57 +138,234 @@ export class AddEmployeeComponent {
   //       this.messageService.add({ severity: 'error', summary: 'Erreur', detail: "Une erreur s'est produite, veuillez réessayer" })
   //   })
   // }
-  submit() {
+  // submit() {
+  //   if (this.addEmployeeForm.invalid) {
+  //     this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
+  //     return;
+  //   }
 
-    if (this.otherControl.invalid) {
-      this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
-    }
-    else {
-      console.log("=====> Form : ", this.addEmployeeForm.value);
-      this.addEmployeeForm.value.supervisor = this.addEmployeeForm.value.supervisor?.id;
-      var employee: any = {};
-      var send: boolean = false;
-      const { accountInfo, ...rest } = this.addEmployeeForm.value;
-      if (this.addEmployeeForm.get('withAccount')!.value === false) {
-        employee = {
-          ...rest,
-          account_Status: '',
-
-        };
-      } else {
-        if (!this.accountInfo.invalid) {
-          const { email, password, account_Status, role } = this.addEmployeeForm.value.accountInfo;
-          send = this.addEmployeeForm.value.accountInfo.send;
-          employee = {
-            ...rest,
-            email,
-            password,
-            account_Status,
-            role
-          };
-          send = this.addEmployeeForm.value.accountInfo.send;
-        } else {
-          this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
-          return;
-        }
-      }
-      // console.log(employee);
-      this.employeeService.addEmployee(employee).subscribe((response) => {
-        setTimeout(() => {
-          this.messageService.add({ severity: 'success', summary: 'Operation réussie', detail: "L'employée est ajouté avec succés, Verifier la liste des employés" });
-        }, 2000);
-        console.log("response", response);
-        this.router.navigate(['/dashboard/employee-management']);
-      }, (error) => {
-        console.log(error)
-        console.log('employee ', employee);
-        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'cet utilisateur existe déjà !' });
-
-      });
-    }
-
-
+  //   const { accountInfo, ...rest } = this.addEmployeeForm.value;
+  //   const withAccount = this.addEmployeeForm.get('withAccount')!.value;
+  //   const employee: Employee = {
+  //     ...rest,
+  //     email: withAccount ? accountInfo.email : '',
+  //     supervisorId: rest.supervisor.id ?? null
+  //   };
+  //   const user: AddUser = {
+  //     ...rest,
+  //     supervisorId: rest.supervisor.id ?? employee.id,
+  //     email: withAccount ? accountInfo.email : '',
+  //     password: withAccount ? accountInfo.password : '',
+  //     account_status: withAccount ? accountInfo.account_Status : '',
+  //     role: withAccount ? accountInfo.role : '',
+  //   };
+  //   const payload = {
+  //     userData: user,
+  //     employeeData: employee
+  //   }
+  //   this.employeeService.addFullEmployeeWithAccount(payload).subscribe(
+  //     (response) => {
+  //       setTimeout(() => {
+  //         this.messageService.add({
+  //           severity: 'success',
+  //           summary: 'Succès',
+  //           detail: "L'employé a été ajouté avec succès"
+  //         });
+  //       }, 1000);
+  //       this.router.navigate(['/dashboard/employee-management']);
+  //     },
+  //     (error) => {
+  //       console.error(error);
+  //       this.messageService.add({
+  //         severity: 'error',
+  //         summary: 'Erreur',
+  //         detail: error?.error?.error ?? 'Échec de l’ajout de l’employé'
+  //       });
+  //     }
+  //   );
+  // }
+submit() {
+  if (this.otherControl.invalid) {
+    this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
+    return;
   }
+
+  const { accountInfo, ...rest } = this.addEmployeeForm.value;
+  const withAccount = this.addEmployeeForm.get('withAccount')!.value;
+  const send = accountInfo?.send ?? false;
+  const supervisor = this.addEmployeeForm.get('supervisor')!.value;
+
+  console.log("=== FORM DEBUG ===");
+  console.log("Form value:", this.addEmployeeForm.value);
+  console.log("WithAccount:", withAccount);
+  console.log("Send:", send);
+  console.log("AccountInfo:", accountInfo);
+  console.log("Supervisor:", supervisor);
+
+  // Prepare employee object - FIX PROPERTY NAMES
+  const employee: Employee = {
+    ...rest,
+    email: withAccount ? accountInfo?.email || '' : rest.email || '',
+    supervisorId: supervisor?.id || '',
+    withAccount: withAccount,
+    // Fix: Use Birth_Date instead of birth_date
+    Hiring_Date: rest.hiring_Date ? new Date(rest.hiring_Date) : new Date(),
+    Birth_Date: rest.birth_date ? new Date(rest.birth_date) : new Date(),
+    supervisor: supervisor || null
+  };
+
+  // Check if we need to create just the employee or both
+  if (!withAccount) {
+    console.log("Creating employee only:", employee);
+    // CASE 1: Only employee
+    this.employeeService.addEmployee(employee).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Employé ajouté',
+          detail: "L'employé est ajouté avec succès"
+        });
+        this.router.navigate(['/dashboard/employee-management']);
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erreur',
+          detail: "Échec de l'ajout de l'employé. Vérifiez les données." 
+        });
+        console.error(err);
+      }
+    });
+  } else if (withAccount && send && !this.accountInfo.invalid) {
+    // Prepare user object - FIX PROPERTY NAMES
+    const user: AddUser = {
+      ...rest,
+      supervisorId: supervisor?.id || '',
+      email: accountInfo?.email || '',
+      password: accountInfo?.password || '',
+      account_status: accountInfo?.account_status || '',
+      role: accountInfo?.role || '',
+      // Fix: Use Pascal case property names
+      Hiring_Date: rest.hiring_Date ? new Date(rest.hiring_Date) : new Date(),
+      Birth_Date: rest.birth_date ? new Date(rest.birth_date) : new Date(),
+      Creation_Date: new Date(),
+      photo: null as any
+    };
+
+    const payload: AddEmployeeWithAccountPayload = {
+      employeeData: employee,
+      userData: user
+    };
+
+    console.log("=== PAYLOAD DEBUG ===");
+    console.log("Employee data:", employee);
+    console.log("User data:", user);
+    console.log("Full payload:", payload);
+
+    // CASE 2: Employee + Account
+    this.employeeService.addFullEmployeeWithAccount(payload).subscribe({
+      next: (response) => {
+        console.log("Success response:", response);
+        setTimeout(() => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Succès',
+            detail: "L'employé et le compte ont été ajoutés avec succès"
+          });
+        }, 1000);
+        this.router.navigate(['/dashboard/employee-management']);
+      },
+      error: (error) => {
+        console.error("Full error object:", error);
+        console.error("Error response:", error.error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erreur',
+          detail: error?.error?.error ?? "Échec de l'ajout de l'employé et du compte"
+        });
+      }
+    });
+  } else {
+    console.log("Conditions not met:");
+    console.log("withAccount:", withAccount);
+    console.log("send:", send);
+    console.log("accountInfo.invalid:", this.accountInfo.invalid);
+  }
+}
+  // submit() {
+  //   if (this.otherControl.invalid) {
+  //     this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
+  //     return;
+  //   }
+
+  //   const { accountInfo, ...rest } = this.addEmployeeForm.value;
+  //   const withAccount = this.addEmployeeForm.get('withAccount')!.value;
+  //   const send = accountInfo?.send ?? false;
+  //   const supervisor = this.addEmployeeForm.get('supervisor')!.value;
+  //   console.log("this is the supervisor");
+  //   console.log(supervisor);
+  //   // Step 1: Add employee
+  //   // Prepare employee and user objects first
+  //   const employee: Employee = {
+  //     ...rest,
+  //     email: withAccount ? accountInfo.email : '',
+  //     supervisorId: supervisor.id
+  //   };
+
+  //   const user: AddUser = {
+  //     ...rest,
+  //     supervisorId: supervisor.id,
+  //     email: withAccount ? accountInfo.email : '',
+  //     password: withAccount ? accountInfo.password : '',
+  //     account_status: withAccount ? accountInfo.account_Status : '',
+  //     role: withAccount ? accountInfo.role : '',
+  //   };
+
+  //   const payload: AddEmployeeWithAccountPayload = {
+  //     employeeData: employee,
+  //     userData: user
+  //   };
+
+  //   // Check if we need to create just the employee or both
+  //   if (!withAccount) {
+  //     console.log(employee);
+  //     // CASE 1: Only employee
+  //     this.employeeService.addEmployee(employee).subscribe({
+  //       next: () => {
+  //         this.messageService.add({ severity: 'success', summary: 'Employé ajouté', detail: "L'employé est ajouté avec succès" });
+  //         this.router.navigate(['/dashboard/employee-management']);
+  //       },
+  //       error: (err) => {
+  //         this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Échec de l’ajout de l’employé. Vérifiez les données.' });
+  //         console.error(err);
+  //       }
+  //     });
+  //   } else if (withAccount && send && !this.accountInfo.invalid) {
+  //     // CASE 2: Employee + Account
+  //     this.employeeService.addFullEmployeeWithAccount(payload).subscribe({
+  //       next: () => {
+  //         setTimeout(() => {
+  //           this.messageService.add({
+  //             severity: 'success',
+  //             summary: 'Succès',
+  //             detail: "L'employé et le compte ont été ajoutés avec succès"
+  //           });
+  //         }, 1000);
+  //         this.router.navigate(['/dashboard/employee-management']);
+  //       },
+  //       error: (error) => {
+  //         console.error(error);
+  //         this.messageService.add({
+  //           severity: 'error',
+  //           summary: 'Erreur',
+  //           detail: error?.error?.error ?? 'Échec de l’ajout de l’employé et du compte'
+  //         });
+  //       }
+  //     });
+  //   }
+
+  // }
+
 
   // generate password
   generatePassword(length: number) {

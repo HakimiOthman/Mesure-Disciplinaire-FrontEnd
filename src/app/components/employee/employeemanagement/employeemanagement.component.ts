@@ -202,13 +202,10 @@ export class EmployeemanagementComponent {
                 local_Job_Title: element[12] ?? '',
                 hiring_Date: element[13] ? new Date(element[13]) : new Date(),
                 email: element[14] ?? '',
-                password: element[15] ?? '',
-                status: element[16] ?? '',
-                supervisorId: element[17] ?? '',
-                withAccount: element[18] ?? false,
-                account_status: element[19] ?? '',
-                role: element[20] ?? '',
-                birth_date:element[21] ?? ''
+                status: element[15] ?? '',
+                supervisorId: element[16] ?? '',
+                withAccount: element[17] ?? false,
+                birth_date:element[18] ?? ''
               })) as Employee[];
 
 

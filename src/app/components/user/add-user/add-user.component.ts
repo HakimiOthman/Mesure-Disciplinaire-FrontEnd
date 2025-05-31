@@ -25,7 +25,7 @@ export class AddUserComponent {
   addUserForm: FormGroup = new FormGroup({
     employee: new FormControl('', [Validators.required]),
     email: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@te\.com$/i)]),
-    account_Status: new FormControl('Active', [Validators.required]),
+    account_status: new FormControl('Active', [Validators.required]),
     password: new FormControl(this.password_test, [Validators.required, Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
     role: new FormControl('guest', [Validators.required]),
     send: new FormControl(true, [Validators.required])
@@ -36,57 +36,141 @@ export class AddUserComponent {
   async ngOnInit() {
     await this.employeeService.getEmployees().subscribe((employees: Employee[]) => {
       this.employees = employees
+      console.log(employees);
     });
   }
   // Add User with confirmation
   confirm(event: Event) {
     this.confirmationService.confirm({
       target: event.target as EventTarget,
-      message: 'Are you sure that you want to proceed?',
+      message: 'Êtes-vous sûr de vouloir créer ce compte utilisateur?',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        if (this.addUserForm.invalid)
-          this.messageService.add({ severity: 'error', summary: 'Rejeté', detail: 'Veuillez vérifier les champs' });
-        else
+        if (this.addUserForm.invalid) {
+          this.messageService.add({ 
+            severity: 'error', 
+            summary: 'Rejeté', 
+            detail: 'Veuillez vérifier les champs' 
+          });
+        } else {
           this.addUser();
+        }
       }
     });
   }
-
 
   // generate password
   generatePassword(length: number) {
     this.password_test = generatePassword(length);
     this.addUserForm.controls['password'].setValue(this.password_test);
   }
-
-  // post Request to add user
+  // Create user account and update employee
   async addUser() {
-    var emp ;
-
-    const account: AddAccount = {
+    const selectedEmployee = this.addUserForm.value.employee;
+    
+    // Prepare user account data
+    const userAccount = {
+      id: selectedEmployee.id,
       email: this.addUserForm.value.email,
       password: this.addUserForm.value.password,
-      account_Status: this.addUserForm.value.account_Status,
-      role: this.addUserForm.value.role
+      account_status: this.addUserForm.value.account_Status,
+      role: this.addUserForm.value.role,
+      // Include other relevant employee data for the user record
+      // first_Name: selectedEmployee.first_Name,
+      // last_Name: selectedEmployee.last_Name,
+      // position: selectedEmployee.position,
+      // department: selectedEmployee.department,
+      // site: selectedEmployee.site
     };
-    const send: boolean = this.addUserForm.value.send;
-    const employeeId = this.addUserForm.value.employee.id;
 
-    this.employeeService.getEmployeeById(employeeId).subscribe((employee: Employee) => {
-          this.userService.addUser(employee,undefined,true);
-    });
-    console.log(emp);
-    await this.userService.addAccount(account, this.addUserForm.value.employee.id, send).subscribe((response) => {
-      this.messageService.add({ severity: 'success', summary: 'Operation Reussie', detail: 'Le Compte a été ajouter' });
-      this.router.navigate(['/dashboard/user-management']);
-    }, (error) => {
-      if (error.status == 409)
-        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: error.error.message })
-      else
-        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: "Une erreur s'est produite, veuillez réessayer" })
-    })
+    // Prepare employee update data
+    const employeeUpdate = {
+      ...selectedEmployee,
+      withAccount: true,
+      email: this.addUserForm.value.email,
+      password: this.addUserForm.value.password,
+      role: this.addUserForm.value.role,
+      account_status: this.addUserForm.value.account_Status
+    };
+
+    const sendByEmail: boolean = this.addUserForm.value.send;
+
+    try {
+      // First, create the user account
+      await this.userService.createUserAccount(userAccount, sendByEmail).subscribe(
+        async (userResponse) => {
+          // Then update the employee record
+          await this.employeeService.updateEmployee(selectedEmployee.id, employeeUpdate).subscribe(
+            (employeeResponse) => {
+              this.messageService.add({ 
+                severity: 'success', 
+                summary: 'Opération Réussie', 
+                detail: 'Le compte utilisateur a été créé avec succès' 
+              });
+              this.router.navigate(['/dashboard/user-management']);
+            },
+            (employeeError) => {
+              console.error('Error updating employee:', employeeError);
+              this.messageService.add({ 
+                severity: 'warn', 
+                summary: 'Attention', 
+                detail: 'Compte créé mais erreur lors de la mise à jour des données employé' 
+              });
+            }
+          );
+        },
+        (userError) => {
+          console.error('Error creating user account:', userError);
+          if (userError.status === 409) {
+            this.messageService.add({ 
+              severity: 'error', 
+              summary: 'Erreur', 
+              detail: userError.error.message || 'Un compte existe déjà pour cet employé' 
+            });
+          } else {
+            this.messageService.add({ 
+              severity: 'error', 
+              summary: 'Erreur', 
+              detail: "Une erreur s'est produite lors de la création du compte" 
+            });
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Unexpected error:', error);
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: 'Erreur', 
+        detail: "Une erreur inattendue s'est produite" 
+      });
+    }
   }
+
+
+  // // post Request to add user
+  // async addUser() {
+  //   var emp ;
+
+  //   const account: AddAccount = {
+  //     email: this.addUserForm.value.email,
+  //     password: this.addUserForm.value.password,
+  //     account_Status: this.addUserForm.value.account_Status,
+  //     role: this.addUserForm.value.role
+  //   };
+  //   const send: boolean = this.addUserForm.value.send;
+  //   const employeeId = this.addUserForm.value.employee.id;
+
+  //   console.log(emp);
+  //   await this.userService.addAccount(account, this.addUserForm.value.employee.id, send).subscribe((response) => {
+  //     this.messageService.add({ severity: 'success', summary: 'Operation Reussie', detail: 'Le Compte a été ajouter' });
+  //     this.router.navigate(['/dashboard/user-management']);
+  //   }, (error) => {
+  //     if (error.status == 409)
+  //       this.messageService.add({ severity: 'error', summary: 'Erreur', detail: error.error.message })
+  //     else
+  //       this.messageService.add({ severity: 'error', summary: 'Erreur', detail: "Une erreur s'est produite, veuillez réessayer" })
+  //   })
+  // }
 
   // AutoComplete Handling : 
   filterEmployee(event: any) {

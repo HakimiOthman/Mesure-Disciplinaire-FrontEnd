@@ -1,9 +1,12 @@
+import { Employee } from "./employee";
+
 export interface AddUser {
    id: string;
     cin: string;
     gender: string;
     last_Name: string;
     first_Name: string;
+    birth_date: Date;
     address: string;
     tel: string;
     position: string;
@@ -16,13 +19,11 @@ export interface AddUser {
     email: string;
     password: string;
     status: string;
+    // supervisor: AddUser;
     supervisorId : string ; 
     // contract_Type: string;
-    withAccount: boolean;
     account_status: string;
     role: string;
-    // photo: File;
-    // creation_date: Date;
-    // deleted: boolean;
-
+    photo: File;
+    creation_date: Date;
 }

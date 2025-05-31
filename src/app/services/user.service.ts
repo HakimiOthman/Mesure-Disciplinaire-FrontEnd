@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AddUser } from '../models/add-user';
 import { AddAccount } from '../models/add-Account';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -104,6 +105,22 @@ export class UserService {
     ;
     return this.http.put(this.url + '/' + id , formData); 
   }
+  createUserAccount(userAccount: any, sendByEmail: boolean): Observable<any> {
+    const payload = {
+      ...userAccount,
+      sendByEmail: sendByEmail
+    };
+    console.log(payload);
+    return this.http.post(`${this.url}`, payload);
+  }
+  addAccount(account: AddAccount, employeeId: string, send: boolean): Observable<any> {
+    const payload = {
+      account: account,
+      employeeId: employeeId,
+      sendByEmail: send
+    };
+    return this.http.post(`${this.url}/accounts`, payload);
+  }
 
   deleteUser( id : string ) {
     return this.http.delete(this.url+'/'+id);
@@ -143,7 +160,7 @@ export class UserService {
   }
 
 
-  addAccount( account : AddAccount, id : string, send : boolean) {
-    return this.http.put( this.url + '/addAccount/'+ id + '?send=' + send, account );
-  } 
+  // addAccount( account : AddAccount, id : string, send : boolean) {
+  //   return this.http.put( this.url + '/addAccount/'+ id + '?send=' + send, account );
+  // } 
 }
