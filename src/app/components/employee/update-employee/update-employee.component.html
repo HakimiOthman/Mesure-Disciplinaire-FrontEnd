@@ -38,7 +38,7 @@
               <div class="mb-1 col-md-6">
                 <label for="exampleInputEmail1" class="form-label">CIN</label>
                 <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp"
-                  formControlName="cin" value="{{employee.cin}}">
+                  formControlName="cin">
                 <p class="text-danger fw-bold ms-3">
                   <span
                     *ngIf="updateEmployeeForm.controls['cin'].hasError('required') && updateEmployeeForm.controls['cin'].touched">cin
@@ -101,7 +101,7 @@
                   formControlName="tel">
                 <p class="text-danger fw-bold ms-3">
                   <span
-                    *ngIf="updateEmployeeForm.controls['tel'].hasError('required') && updateEmployeeForm.controls['tel'].touched">Nom
+                    *ngIf="updateEmployeeForm.controls['tel'].hasError('required') && updateEmployeeForm.controls['tel'].touched">Télephone
                     requis</span>
                 </p>
               </div>
@@ -121,7 +121,7 @@
               <div class="mb-3 col-md-6">
                 <label for="exampleInputEmail1" class="form-label">Statut familiale </label>
                 <select class="form-select" formControlName="status">
-                  <option value="Célibataire"> Célibataire</option>
+                  <option value="Célibataire">Célibataire</option>
                   <option value="Marié">Marié </option>
                   <option value="Divorcé">Divorcé</option>
                   <option value="Veuve">Veuve</option>
@@ -286,7 +286,7 @@
                 </div>
                 <div class="mb-3 col-md-4 col-lg-12">
                   <label for="exampleInputEmail1" class="form-label">Status du Compte</label>
-                  <select class="form-select" formControlName="account_status">
+                  <select class="form-select" formControlName="account_Status">
                     <option value="Active" selected>Active</option>
                     <option value="Inactive">Inactive</option>
                     <option value="Bloqué">Bloqué</option>

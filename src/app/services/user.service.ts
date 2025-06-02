@@ -11,10 +11,12 @@ export class UserService {
   private url = 'https://localhost:7155/api/User'
   constructor( private http : HttpClient) { }
 
+  getUserById(id: string){
+    return this.http.get(this.url + '/' + id);
+  }
   getUsers(){
     return this.http.get(this.url);
   }
-
   getUsersByBU(bu: string){
     const buUrl = `${this.url}/BU?bu=${encodeURIComponent(bu)}`;
     return this.http.get(buUrl);
@@ -41,24 +43,15 @@ export class UserService {
     formData.append('CIN', user.cin);
     formData.append('First_Name', user.first_Name);
     formData.append('Last_Name', user.last_Name);
-    formData.append('Address', user.address);
     if( user.email)
       formData.append('Email', user.email);
     if( user.password)
       formData.append('Password', user.password);
-    formData.append('Hiring_Date', user.hiring_Date.toString());
+
     if( user.supervisorId)
       formData.append('SupervisorId', user.supervisorId ); 
-    formData.append('Gender', user.gender);
-    formData.append('Tel', user.tel);
-    formData.append('status', user.status);
-    formData.append('Position', user.position);
-    formData.append('Local_Job_Title', user.local_Job_Title);
-    formData.append('Site', user.site);
-    formData.append('Department', user.department);
-    formData.append('Business_Unit', user.business_Unit);
-    formData.append('Segment', user.segment);
-    formData.append('Account_Status', user.account_status);
+
+    formData.append('Account_Status', user.account_Status);
     formData.append('Role', user.role);
     console.log("object to send  : ",formData)
     ;
@@ -82,24 +75,14 @@ export class UserService {
     formData.append('CIN', user.cin);
     formData.append('First_Name', user.first_Name);
     formData.append('Last_Name', user.last_Name);
-    formData.append('Address', user.address);
     if( user.email)
       formData.append('Email', user.email);
     if( user.password)
       formData.append('Password', user.password);
     else 
       formData.append('Password', '');
-    if( user.hiring_Date)
-      formData.append('Hiring_Date', user.hiring_Date.toString()); // Convert date to string
-    formData.append('Gender', user.gender);
-    formData.append('Tel', user.tel);
-    formData.append('Position', user.position);
-    formData.append('Local_Job_Title', user.local_Job_Title);
-    formData.append('Site', user.site);
-    formData.append('Department', user.department);
-    formData.append('Business_Unit', user.business_Unit);
-    formData.append('Segment', user.segment);
-    formData.append('Account_Status', user.account_status);
+   
+    formData.append('Account_Status', user.account_Status);
     formData.append('Role', user.role);
     console.log("object to send  : ",user.role)
     ;

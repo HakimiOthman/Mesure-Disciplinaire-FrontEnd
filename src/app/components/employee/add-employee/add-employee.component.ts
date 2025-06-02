@@ -83,7 +83,7 @@ export class AddEmployeeComponent {
     withAccount: new FormControl(false),
     accountInfo: new FormGroup({
       email: new FormControl('', [Validators.required, Validators.pattern(/.+@te\.com$/)]),
-      account_status: new FormControl('Active', [Validators.required]),
+      account_Status: new FormControl('Active', [Validators.required]),
       password: new FormControl(this.password_test, [Validators.required, Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
       role: new FormControl('guest', [Validators.required]),
       send: new FormControl(true, [Validators.required])
@@ -208,10 +208,7 @@ submit() {
     email: withAccount ? accountInfo?.email || '' : rest.email || '',
     supervisorId: supervisor?.id || '',
     withAccount: withAccount,
-    // Fix: Use Birth_Date instead of birth_date
-    Hiring_Date: rest.hiring_Date ? new Date(rest.hiring_Date) : new Date(),
-    Birth_Date: rest.birth_date ? new Date(rest.birth_date) : new Date(),
-    supervisor: supervisor || null
+    supervisor: null
   };
 
   // Check if we need to create just the employee or both
@@ -239,16 +236,19 @@ submit() {
   } else if (withAccount && send && !this.accountInfo.invalid) {
     // Prepare user object - FIX PROPERTY NAMES
     const user: AddUser = {
-      ...rest,
+      id: "",
+      cin : employee.cin,
+      last_Name: employee.last_Name,
+      first_Name: employee.first_Name,
+
       supervisorId: supervisor?.id || '',
+      EmployeeId: employee.id,
       email: accountInfo?.email || '',
       password: accountInfo?.password || '',
-      account_status: accountInfo?.account_status || '',
+      account_Status: accountInfo?.account_Status || '',
       role: accountInfo?.role || '',
       // Fix: Use Pascal case property names
-      Hiring_Date: rest.hiring_Date ? new Date(rest.hiring_Date) : new Date(),
-      Birth_Date: rest.birth_date ? new Date(rest.birth_date) : new Date(),
-      Creation_Date: new Date(),
+      creation_date: new Date(),
       photo: null as any
     };
 

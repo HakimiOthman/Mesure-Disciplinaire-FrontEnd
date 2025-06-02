@@ -36,7 +36,7 @@ export class UpdateDeleteUserComponent {
       if (this.user) {
         this.updateUserForm.patchValue({
           email: this.user.email,
-          account_Status: this.user.account_status,
+          account_Status: this.user.account_Status,
           role : this.user.role
         })
       }

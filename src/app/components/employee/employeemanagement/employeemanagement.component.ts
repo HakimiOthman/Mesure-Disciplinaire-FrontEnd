@@ -53,7 +53,7 @@ export class EmployeemanagementComponent {
     this.loading = true;
     const userRole = this.authService.getUserRole();
     const userBU = this.authService.getUserBU();
-    await this.employeeService.getEmployeesBasedOnRole(userRole, userBU).subscribe((employees: Employee[]) => {
+    await this.employeeService.getEmployees().subscribe((employees: Employee[]) => {
       this.employees = employees;
       this.employees = this.employees.sort((a: any, b: any) => {
         const dateA = new Date(a.creationDate).getTime();
@@ -205,7 +205,7 @@ export class EmployeemanagementComponent {
                 status: element[15] ?? '',
                 supervisorId: element[16] ?? '',
                 withAccount: element[17] ?? false,
-                birth_date:element[18] ?? ''
+                birth_Date:element[18] ?? ''
               })) as Employee[];
 
 

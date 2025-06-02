@@ -14,7 +14,7 @@ export interface Employee {
     local_Job_Title: string;
     hiring_Date: Date;
     email: string;
-    birth_date:Date;
+    birth_Date:Date;
     status: string;
     supervisor: Employee;
     supervisorId : string ; 

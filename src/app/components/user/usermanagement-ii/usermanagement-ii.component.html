@@ -1,7 +1,6 @@
 <p-dialog [modal]="true" [(visible)]="visible" [style]="{width: '65vw'}">
-
   <ng-template pTemplate="header" class="d-flex bd-highlight">
-      <h3 class="align-self-end w-100 bd-highlight">Moh nMohnd</h3>
+      <h3 class="align-self-end w-100 bd-highlight">{{currentUser?.employeeName || 'Utilisateur'}}</h3>
       <p-badge *ngIf="currentUser" [value]="profiles[currentUser.role]?.value" badgeSize="large" [severity]="profiles[currentUser.role]?.color"></p-badge>      
   </ng-template>
   <ng-template pTemplate="content">
@@ -12,10 +11,11 @@
                   <div class="mb-2 mb-sm-0">
                       <h5 class="card-title fw-semibold"><i class="ti ti-user me-2" style="font-size: 25px;"></i>Informations Personnelles</h5>
                       <p><strong>CIN : </strong>{{currentUser.cin}}</p>
-                      <p><strong>Nom : </strong><span class="text-uppercase">{{currentUser.last_Name }}</span> {{ " " + currentUser.first_Name}}</p>
+                      <p><strong>Nom : </strong><span class="text-uppercase">{{currentUser.lastName}}</span> {{ " " + currentUser.firstName}}</p>
                       <p><strong>Genre : </strong>{{currentUser.gender}}</p>
                       <p><strong>Adresse : </strong>{{currentUser.address}}</p>
                       <p><strong>Télèphone : </strong>{{currentUser.tel}}</p>
+                      <p><strong>Email : </strong>{{currentUser.email}}</p>
                   </div>
               </div>
           </div>
@@ -27,9 +27,12 @@
                       <h5 class="card-title fw-semibold"><i class="ti ti-briefcase me-2" style="font-size: 25px;"></i>Informations Professionnelles</h5>
                       <p><strong>Identifiant : </strong>{{currentUser.id}}</p>
                       <p><strong>Position : </strong>{{currentUser.position}}</p>
-                      <p><strong>Départment : </strong>{{currentUser.department}}</p>
+                      <p><strong>Département : </strong>{{currentUser.department}}</p>
                       <p><strong>Site : </strong>{{currentUser.site}}</p>
                       <p><strong>Business Unit : </strong>{{currentUser.business_Unit}}</p>
+                      <p><strong>Date d'embauche : </strong>{{currentUser.hiring_Date | date:'dd/MM/yyyy'}}</p>
+                      <p><strong>Type de contrat : </strong>{{currentUser.contract_Type}}</p>
+                      <p><strong>Rôle : </strong>{{profiles[currentUser.role]?.value}}</p>
                   </div>
               </div> 
           </div>
@@ -43,8 +46,6 @@
     </div>
   </ng-template>
 </p-dialog>
-
-
 
 <p-toast />
 <p-confirmPopup />
@@ -61,18 +62,22 @@
           <span class="text-muted">({{data.length}})</span>
         </h5>
         <div>
-          <button class="btn btn-primary mb-3 " routerLink="/dashboard/add-user"><i class="ti ti-plus fs-4 fw-semibold "></i> <span class="px-2 fw-semibold">Nouveau</span> </button>
+          <button class="btn btn-primary mb-3 " routerLink="/dashboard/add-user">
+            <i class="ti ti-plus fs-4 fw-semibold "></i> 
+            <span class="px-2 fw-semibold">Nouveau</span> 
+          </button>
         </div>
       </div>
 
         <div class="d-flex justify-content-center" *ngIf="loading">
           <p-progressSpinner ariaLabel="loading" />
         </div>
-        <div *ngIf="!loading" class="table-responsive mt-4">
+        
+        <div *ngIf="!loading && data.length > 0" class="table-responsive mt-4">
             <p-table  
               #dt1
               [value]="data" 
-              class=" table text-nowrap align-middle table-responsive" 
+              class="table text-nowrap align-middle table-responsive" 
               [tableStyle]="{'min-width': '60rem'}"
               dataKey="id"
               [rows]="8"
@@ -83,10 +88,10 @@
               [loading]="loading"
               [paginator]="true"
               currentPageReportTemplate=" de {first} à {last} "
-              [globalFilterFields]="['last_Name', 'first_Name', 'status', 'position', 'site', 'department', 'id','cin', 'gender','email','tel', 'address', 'hiring_Date','business_Unit','segment', 'local_Job_Title', 'contract_Type' ]"
+              [globalFilterFields]="['lastName', 'firstName', 'account_Status', 'position', 'site', 'department', 'id','cin', 'gender','email','tel', 'address', 'hiring_Date','business_Unit','segment', 'local_Job_Title', 'contract_Type' ]"
               >
               <ng-template pTemplate="caption">
-                <div class="d-flex justify-content-between " >
+                <div class="d-flex justify-content-between">
                     <div>
                       <button pButton label="Clear" class="p-button-outlined" icon="ti ti-wash-dryclean-off" (click)="clear(dt1)"></button>
                     </div>                    
@@ -96,91 +101,107 @@
                     </span>
                 </div>
               </ng-template>
+              
               <ng-template pTemplate="header">
-                <tr  class="text-dark fs-4">
-                    <th class="border-bottom-0  pe-4"></th>
-                    <th class="border-bottom-0  pb-3">
+                <tr class="text-dark fs-4">
+                    <th class="border-bottom-0 pe-4">#</th>
+                    <th class="border-bottom-0 pb-3">
                       <div class="fw-semibold mb-0 fs-3">Id  
                         <p-columnFilter type="text" field="id" display="menu" />
                       </div>
                     </th>
-                    <th class="border-bottom-0  pb-3" >
-                      <div class="fs-3">Nom <!--<p-sortIcon field="name"></p-sortIcon>--> 
-                        <p-columnFilter type="text" field="last_Name" display="menu" />
+                    <th class="border-bottom-0 pb-3">
+                      <div class="fs-3">Nom Complet
+                        <p-columnFilter type="text" field="employeeName" display="menu" />
                       </div>  
                     </th>
-                    
-                    <th class="border-bottom-0  pb-3">
+                    <th class="border-bottom-0 pb-3">
+                      <div class="fw-semibold mb-0 fs-3">Email
+                        <p-columnFilter type="text" field="email" display="menu" />
+                      </div>
+                    </th>
+                    <th class="border-bottom-0 pb-3">
                       <div class="fw-semibold mb-0 fs-3">Position  
                         <p-columnFilter type="text" field="position" display="menu" />
                       </div>
                     </th>
-                    <th class="border-bottom-0  pb-3">
+                    <th class="border-bottom-0 pb-3">
+                      <div class="fw-semibold mb-0 fs-3">Département
+                        <p-columnFilter field="department" matchMode="equals" display="menu">
+                          <ng-template pTemplate="filter" let-value let-filter="filterCallback">
+                              <p-dropdown [(ngModel)]="something" [options]="departments" (onChange)="filter($event.value)" placeholder="Tous">
+                                  <ng-template let-option pTemplate="item">
+                                      <span>{{option.label}}</span>
+                                  </ng-template>
+                              </p-dropdown>
+                          </ng-template>
+                        </p-columnFilter>
+                      </div>
+                    </th>
+                    <th class="border-bottom-0 pb-3">
                       <div class="fw-semibold mb-0 fs-3">Status 
                         <p-columnFilter field="account_Status" matchMode="equals" display="menu">
                           <ng-template pTemplate="filter" let-value let-filter="filterCallback">
-                              <p-dropdown [(ngModel)]="something" [options]="statuses" (onChange)="filter($event.value)" placeholder="Any">
+                              <p-dropdown [(ngModel)]="something" [options]="statuses" (onChange)="filter($event.value)" placeholder="Tous">
                                   <ng-template let-option pTemplate="item">
-                                      <p-tag [value]="option.value"  />
+                                      <p-tag [value]="option.value" />
                                   </ng-template>
                               </p-dropdown>
                           </ng-template>
                         </p-columnFilter>
                       </div>
                     </th>
-                    <th class="border-bottom-0  pb-3">
-                      <div class="fw-semibold mb-0 fs-3">Role 
-                        <p-columnFilter field="account_Status" matchMode="equals" display="menu">
-                          <ng-template pTemplate="filter" let-value let-filter="filterCallback">
-                              <p-dropdown [(ngModel)]="something" [options]="statuses" (onChange)="filter($event.value)" placeholder="Any">
-                                  <ng-template let-option pTemplate="item">
-                                      <p-tag [value]="option.value"  />
-                                  </ng-template>
-                              </p-dropdown>
-                          </ng-template>
-                        </p-columnFilter>
-                      </div>
+                    <th class="border-bottom-0 pb-3">
+                      <div class="fw-semibold mb-0 fs-3">Role</div>
                     </th>
-                    <th></th>
+                    <th class="border-bottom-0 pb-3">Actions</th>
                 </tr>
               </ng-template>
+              
             <ng-template pTemplate="body" let-user>
-                <tr role="button" class="line" >
-                  <td class="border-bottom-0 pb-3"><h6 class=" mb-0" (click)="defineUser(user)">{{ user.num }}</h6></td>
-                  <td class="border-bottom-0 pb-3"><h6 class="fw-semibold mb-0"  data-bs-toggle="modal" data-bs-target="#exampleModal2" >{{ user.id }}</h6></td>
-                  <td class="border-bottom-0  pb-3" (click)="defineUser(user)" data-bs-toggle="modal" data-bs-target="#exampleModal2">
-                    <p class="mb-0 fw-normal">{{ user.last_Name + " " + user.first_Name }}</p>
+                <tr role="button" class="line">
+                  <td class="border-bottom-0 pb-3">
+                    <h6 class="mb-0" (click)="defineUser(user)">{{ user.num }}</h6>
                   </td>
-                  <td class="border-bottom-0  pb-3" (click)="defineUser(user)"  data-bs-toggle="modal" data-bs-target="#exampleModal2" >
+                  <td class="border-bottom-0 pb-3">
+                    <h6 class="fw-semibold mb-0" (click)="defineUser(user)">{{ user.id }}</h6>
+                  </td>
+                  <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
+                    <p class="mb-0 fw-normal">{{ user.employeeName }}</p>
+                  </td>
+                  <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
+                    <p class="mb-0 fw-normal">{{ user.email }}</p>
+                  </td>
+                  <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
                     <p class="mb-0 fw-normal">{{ user.position }}</p>
-                  </td>  
-                  <td class="border-bottom-0  pb-3" (click)="defineUser(user)" data-bs-toggle="modal" data-bs-target="#exampleModal2" >
-                    <div class="d-flex align-items-center gap-2 ">
-                      <span class="badge rounded-3 fw-semibold " [ngClass]="user.status_bg">{{ user.
-                        account_Status }}</span> 
+                  </td>
+                  <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
+                    <p class="mb-0 fw-normal">{{ user.department }}</p>
+                  </td>
+                  <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge rounded-3 fw-semibold" [ngClass]="user.status_bg">
+                        {{ user.account_Status }}
+                      </span> 
                     </div>
                   </td>
-                  <td class="border-bottom-0  pb-3" (click)="defineUser(user)" data-bs-toggle="modal" data-bs-target="#exampleModal2" >
-                    <div class="d-flex align-items-center gap-2 ">
-                      <p-tag [value]="user.role" [severity]="getSeverity(user.role)" [rounded]="true"/>
+                  <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
+                    <div class="d-flex align-items-center gap-2">
+                      <p-tag [value]="profiles[user.role]?.value" [severity]="getSeverity(user.role)" [rounded]="true"/>
                     </div>
                   </td>
-                  <td class="border-bottom-0  pb-3">
+                  <td class="border-bottom-0 pb-3">
                     <h6 class="fw-semibold mb-0 fs-4">
                       <i title="Modifier" class="ti ti-edit-circle me-2 icone-link fs-5" [routerLink]="['/dashboard/update-user', user.id]"></i>
-                      <!-- <i title="Envoyer" class="ti ti-send me-2 icone-link fs-5"></i> -->
-                      <i title="Supprimer" class="ti ti-trash me-2 icone-link fs-5" 
-                      (click)="confirm1($event,user.id)" data-bs-toggle="modal" data-bs-target="#exampleModal"></i> 
+                      <i title="Supprimer" class="ti ti-trash me-2 icone-link fs-5" (click)="confirm1($event,user.id)"></i> 
                     </h6>
                   </td>
                 </tr>
             </ng-template>
             </p-table>
-            <!-- <app-details-user [user]="currentUser" [isActive]="currentUser?.account_Status=='Active'" [profile]="currentUser?.role || ''"></app-details-user> -->
         </div> 
 
-
-        <div *ngIf="data.length == 0" class="d-flex justify-content-center my-5">
+        <div *ngIf="!loading && data.length == 0" class="d-flex justify-content-center my-5">
           <h6 class="text-muted">Aucun utilisateur trouvé</h6>  
         </div>
     </div>

@@ -107,7 +107,7 @@ export class UpdateEmployeeComponent {
     withAccount: new FormControl(false),
     accountInfo: new FormGroup({
       email: new FormControl('', [Validators.required, Validators.email]),
-      account_status: new FormControl('Active', [Validators.required]),
+      account_Status: new FormControl('Active', [Validators.required]),
       password: new FormControl(this.password_test, [Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
       role: new FormControl('guest', [Validators.required]),
       send: new FormControl(true, [Validators.required])
@@ -152,29 +152,47 @@ export class UpdateEmployeeComponent {
 
 
       this.updateEmployeeForm.patchValue({
-        cin: this.employee.cin,
-        gender: this.employee.gender,
-        last_Name: this.employee.last_Name,
-        first_Name: this.employee.first_Name,
-        address: this.employee.address,
-        tel: this.employee.tel,
-        status: this.employee.status,
-        id: this.employee.id,
-        position: this.employee.position,
-        site: this.employee.site,
-        department: this.employee.department,
-        business_Unit: this.employee.business_Unit,
-        segment: this.employee.segment,
-        local_Job_Title: this.employee.local_Job_Title,
-        hiring_Date: this.employee.hiring_Date ? this.employee.hiring_Date.toString().slice(0, 10) : '',
-        birth_date: this.employee.birth_date ? this.employee.birth_date.toString().slice(0, 10) : '',
-        supervisor: this.employee.supervisor,
-        supervisorId: this.employee.supervisor.id,
-        withAccount: this.employee.withAccount,
-        email: this.employee.email,
+        ...this.employee,
+        hiring_Date: this.employee.hiring_Date?.toString().slice(0, 10),
+        birth_date: this.employee.birth_Date?.toString().slice(0, 10),
+        // cin: this.employee.cin,
+        // gender: this.employee.gender,
+        // last_Name: this.employee.last_Name,
+        // first_Name: this.employee.first_Name,
+        // address: this.employee.address,
+        // tel: this.employee.tel,
+        // status: this.employee.status,
+        // id: this.employee.id,
+        // position: this.employee.position,
+        // site: this.employee.site,
+        // department: this.employee.department,
+        // business_Unit: this.employee.business_Unit,
+        // segment: this.employee.segment,
+        // local_Job_Title: this.employee.local_Job_Title,
+        // hiring_Date: this.employee.hiring_Date ? this.employee.hiring_Date.toString().slice(0, 10) : '',
+        // birth_date: this.employee.birth_Date ? this.employee.birth_Date.toString().slice(0, 10) : '',
+        // supervisor: this.employee.supervisor,
+        // supervisorId: this.employee.supervisor.id,
+        // withAccount: this.employee.withAccount,
       });
-      console.log();
+      console.log(this.updateEmployeeForm);
 
+      // console.log();
+      if (this.employee.withAccount) {
+        console.log("ssssss")
+        this.updateEmployeeForm.get('accountInfo')!.enable();
+
+        // 🔁 Fetch user account info
+        const user: any = await this.userService.getUserById(this.id).toPromise();
+        console.log(user);
+        this.updateEmployeeForm.get('accountInfo')!.patchValue({
+          email: user.email,
+          account_Status: user.account_Status,
+          role: user.role,
+          send: true
+        });
+        console.log(this.updateEmployeeForm);
+      }
 
       // if( this.employee.account_status !="Supprimé")
       // {
