@@ -13,7 +13,8 @@ export interface AddUser {
     // contract_Type: string;
     account_Status: string;
     role: string;
-    photo: File;
-    creation_date: Date;
+    photo: File | null;
+    creation_date: Date | null;
+    Deleted: boolean;
     
 }

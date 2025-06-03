@@ -106,7 +106,12 @@
                 <tr class="text-dark fs-4">
                     <th class="border-bottom-0 pe-4">#</th>
                     <th class="border-bottom-0 pb-3">
-                      <div class="fw-semibold mb-0 fs-3">Id  
+                      <div class="fs-3">Employee ID
+                        <p-columnFilter type="text" field="employeeId" display="menu" />
+                      </div>  
+                    </th>
+                    <th class="border-bottom-0 pb-3">
+                      <div class="fw-semibold mb-0 fs-3" hidden>Id  
                         <p-columnFilter type="text" field="id" display="menu" />
                       </div>
                     </th>
@@ -161,10 +166,13 @@
             <ng-template pTemplate="body" let-user>
                 <tr role="button" class="line">
                   <td class="border-bottom-0 pb-3">
-                    <h6 class="mb-0" (click)="defineUser(user)">{{ user.num }}</h6>
+                    <h6 class="mb-0" (click)="defineUser(user)" >{{ user.num }}</h6>
                   </td>
                   <td class="border-bottom-0 pb-3">
-                    <h6 class="fw-semibold mb-0" (click)="defineUser(user)">{{ user.id }}</h6>
+                    <h6 class="mb-0" (click)="defineUser(user)">{{ user.employeeId }}</h6>
+                  </td>
+                  <td class="border-bottom-0 pb-3">
+                    <h6 class="fw-semibold mb-0" (click)="defineUser(user)" hidden>{{ user.id }}</h6>
                   </td>
                   <td class="border-bottom-0 pb-3" (click)="defineUser(user)">
                     <p class="mb-0 fw-normal">{{ user.employeeName }}</p>

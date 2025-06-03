@@ -240,7 +240,7 @@ submit() {
       cin : employee.cin,
       last_Name: employee.last_Name,
       first_Name: employee.first_Name,
-
+      Deleted: false,
       supervisorId: supervisor?.id || '',
       EmployeeId: employee.id,
       email: accountInfo?.email || '',

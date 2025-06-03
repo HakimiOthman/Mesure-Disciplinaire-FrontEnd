@@ -62,7 +62,7 @@ export class EmployeeService {
   //   return this.http.post(this.url + "/addAccount", formData);
   // }
   addEmployee(emp: Employee) {
-    console.log("object to send :",emp);
+    console.log("object to send :", emp);
     return this.http.post(this.url, emp);
   }
   updateEmployee(id: string, emp: Employee) {
@@ -121,7 +121,9 @@ export class EmployeeService {
     // console.log('next step ')
     return this.http.delete(this.url + '/' + id);
   }
-
+  getEmployeeAccountById(id: string): any{
+    return this.http.get(this.url + "/getEmployeeAccountById/" + id)
+  }
   getEmployeeWithStatistics(id: string) {
     return this.http.get(this.url + 'Employee/GetEmployeeWithStatistics?userId=' + id);
   }

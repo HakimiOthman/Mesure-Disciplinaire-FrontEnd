@@ -105,6 +105,7 @@ export class UpdateEmployeeComponent {
     hiring_Date: new FormControl("2024-05-15", [Validators.required]),
     supervisor: new FormControl<object | null | string>(null),
     withAccount: new FormControl(false),
+    Deleted: new FormControl(false),
     accountInfo: new FormGroup({
       email: new FormControl('', [Validators.required, Validators.email]),
       account_Status: new FormControl('Active', [Validators.required]),
@@ -183,7 +184,7 @@ export class UpdateEmployeeComponent {
         this.updateEmployeeForm.get('accountInfo')!.enable();
 
         // 🔁 Fetch user account info
-        const user: any = await this.userService.getUserById(this.id).toPromise();
+        const user: any = await this.employeeService.getEmployeeAccountById(this.id).toPromise();
         console.log(user);
         this.updateEmployeeForm.get('accountInfo')!.patchValue({
           email: user.email,
@@ -293,15 +294,23 @@ export class UpdateEmployeeComponent {
         const employee: Employee = {
           ...rest,
           email: withAccount ? accountInfo.email : '',
-          supervisorId: rest.supervisor?.id ?? null
+          supervisorId: rest.supervisor?.id ?? null,
+          Updated_At: new Date()
         };
 
         const user: AddUser = {
-          ...rest,
+          cin: rest.cin,
+          id: "",
+          creation_date: null,
+          Deleted: false,
+          last_Name: rest.last_Name,
+          first_Name: rest.first_Name,
+          photo: null,
+          EmployeeId: rest.Id,
           supervisorId: rest.supervisor?.id ?? employee.id,
           email: withAccount ? accountInfo.email : '',
           password: withAccount ? accountInfo.password : '',
-          account_status: withAccount ? accountInfo.account_Status : '',
+          account_Status: withAccount ? accountInfo.account_Status : '',
           role: withAccount ? accountInfo.role : '',
         };
 

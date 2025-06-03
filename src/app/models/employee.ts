@@ -16,8 +16,10 @@ export interface Employee {
     email: string;
     birth_Date:Date;
     status: string;
+    Deleted: boolean;
     supervisor: Employee;
     supervisorId : string ; 
     // contract_Type: string;
     withAccount: boolean;
+    Updated_At : Date;
 }

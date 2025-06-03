@@ -32,30 +32,10 @@ export class UserService {
     }
   }
   
-  addUser(user : AddUser , photo : File | undefined, send: boolean = false)
+  addUser(user : AddUser)
   {
-    const formData = new FormData();
-    if(photo)
-      formData.append('photo', photo);
-    
-    console.log('photo', photo)
-    formData.append('Id', user.id);
-    formData.append('CIN', user.cin);
-    formData.append('First_Name', user.first_Name);
-    formData.append('Last_Name', user.last_Name);
-    if( user.email)
-      formData.append('Email', user.email);
-    if( user.password)
-      formData.append('Password', user.password);
-
-    if( user.supervisorId)
-      formData.append('SupervisorId', user.supervisorId ); 
-
-    formData.append('Account_Status', user.account_Status);
-    formData.append('Role', user.role);
-    console.log("object to send  : ",formData)
-    ;
-    return this.http.post(this.url + '?send='+send, formData);
+    console.log("object to send : ",user);
+    return this.http.post(this.url , user);
   }
 
   getUserDetails(id: string)
@@ -63,6 +43,7 @@ export class UserService {
     return this.http.get(this.url + '/' + id);
   }
   updateUserAccount(id : string, data : any){
+    console.log("object to send :",data);
     return this.http.put(this.url + '/updateAccount/'+ id, data);
   }
   updateUser( id: string, photo : File | undefined, user: AddUser){

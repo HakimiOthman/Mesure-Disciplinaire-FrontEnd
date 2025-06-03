@@ -21,6 +21,7 @@ export class AddUserComponent {
   password_test: string = '';
   filtredEmployees: Employee[] = [];
   selectedEmployee?: Employee;
+  user?: AddUser;
   employees: Employee[] = [];
   addUserForm: FormGroup = new FormGroup({
     employee: new FormControl('', [Validators.required]),
@@ -67,20 +68,22 @@ export class AddUserComponent {
   // Create user account and update employee
   async addUser() {
     const selectedEmployee = this.addUserForm.value.employee;
-    
+    console.log("selected employee : ",selectedEmployee);
     // Prepare user account data
-    const userAccount = {
-      id: selectedEmployee.id,
+    this.user = {
+      cin: selectedEmployee.cin,
+      last_Name:selectedEmployee.last_Name,
+      first_Name: selectedEmployee.first_Name,
+      Deleted: false,
+      supervisorId: selectedEmployee.supervisorId,
+      id:"",
+      photo: null,
+      creation_date: new Date(),
+      EmployeeId: selectedEmployee.id,
       email: this.addUserForm.value.email,
       password: this.addUserForm.value.password,
-      account_status: this.addUserForm.value.account_Status,
+      account_Status: this.addUserForm.value.account_status,
       role: this.addUserForm.value.role,
-      // Include other relevant employee data for the user record
-      // first_Name: selectedEmployee.first_Name,
-      // last_Name: selectedEmployee.last_Name,
-      // position: selectedEmployee.position,
-      // department: selectedEmployee.department,
-      // site: selectedEmployee.site
     };
 
     // Prepare employee update data
@@ -88,16 +91,13 @@ export class AddUserComponent {
       ...selectedEmployee,
       withAccount: true,
       email: this.addUserForm.value.email,
-      password: this.addUserForm.value.password,
-      role: this.addUserForm.value.role,
-      account_status: this.addUserForm.value.account_Status
     };
 
     const sendByEmail: boolean = this.addUserForm.value.send;
 
     try {
       // First, create the user account
-      await this.userService.createUserAccount(userAccount, sendByEmail).subscribe(
+      await this.userService.addUser(this.user).subscribe(
         async (userResponse) => {
           // Then update the employee record
           await this.employeeService.updateEmployee(selectedEmployee.id, employeeUpdate).subscribe(
