@@ -27,7 +27,7 @@ export class LoginComponent {
     const emailRegex =  /@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     const user: User = (emailRegex.test(this.loginForm.value.emailorId) ? {id: "",email: this.loginForm.value.emailorId, password: this.loginForm.value.password} : {id: this.loginForm.value.emailorId,email : "" ,password: this.loginForm.value.password}); 
     this.Auth.getUserDetails(user).subscribe((data: any) => {
-      //console.log(data.token);
+      console.log(data.token);
       localStorage.setItem('token', data.token);
       
       this.router.navigate(['/dashboard']);

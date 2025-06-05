@@ -75,56 +75,56 @@ export class AddSanctionRequestComponent {
     });
   }
 
-  pondHandleAddFile(event: any) {
-    this.pondFiles.push(event.file.file);
-    console.log(this.pondFiles)
-  }
   
   // Autocomplete for employees
   filterEmployee(event:any){
     let filtered: any[] = [];
-        let query = event.query;
-
-        for (let i = 0; i < this.employees.length; i++) {
-            let employee = this.employees[i];
-            if (employee.last_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
-                || employee.first_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
-                || employee.id.toLowerCase().indexOf(query.toLowerCase()) == 0
-            ) {
-                filtered.push(employee);
-            }
-        }
-        this.filtredEmployees = filtered;
+    let query = event.query;
+    
+    for (let i = 0; i < this.employees.length; i++) {
+      let employee = this.employees[i];
+      if (employee.last_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
+      || employee.first_Name.toLowerCase().indexOf(query.toLowerCase()) == 0
+      || employee.id.toLowerCase().indexOf(query.toLowerCase()) == 0
+    ) {
+      filtered.push(employee);
+    }
   }
+  this.filtredEmployees = filtered;
+}
 
-  filterFaults(event:any){
-    let filtered: any[] = [];
-        let query = event.query;
-        if(this.faults){
-          for (let i = 0; i < this.faults.length; i++) {
-              let fault = this.faults[i];
-              if (fault.title.toLowerCase().indexOf(query.toLowerCase()) == 0 ) {
-                  filtered.push(fault);
-              }
-          }
+filterFaults(event:any){
+  let filtered: any[] = [];
+  let query = event.query;
+  if(this.faults){
+    for (let i = 0; i < this.faults.length; i++) {
+      let fault = this.faults[i];
+      if (fault.title.toLowerCase().indexOf(query.toLowerCase()) == 0 ) {
+        filtered.push(fault);
+      }
+    }
           this.filtredFaults = filtered;
         }
   }
-
-
+  
+  
   onBlur() {
     if(typeof this.selectedFault === 'string')
       this.isNewFault = true;
     else
-      this.isNewFault=false; 
-    if(this.selectedFault=='')
-      this.isNewFault=false; 
-  }
-  onFocus(){
-    this.isNewFault=false;
-  }
-  addSanction(){
-    var fault ;
+    this.isNewFault=false; 
+  if(this.selectedFault=='')
+    this.isNewFault=false; 
+}
+onFocus(){
+  this.isNewFault=false;
+}
+pondHandleAddFile(event: any) {
+  this.pondFiles.push(event.file.file);
+  console.log(this.pondFiles)
+}
+addSanction(){
+  var fault ;
     if( this.isNewFault ){
       fault = {
         title : this.addSanctionForm.value.faultTitle ,
@@ -140,7 +140,7 @@ export class AddSanctionRequestComponent {
       date_demande: this.addSanctionForm.value.sanctionDate,
       fault: fault,
       employeeId: this.selectedEmployee?.id,
-      requesterId: localStorage.getItem('userId')
+      requesterId: localStorage.getItem('userId'),
     }
     console.log('sanction ',sanction)
     console.log('files ',this.pondFiles)

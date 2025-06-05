@@ -18,6 +18,7 @@ export class RegisterComponent {
   requestResponseSuccess: string = '';
   registerForm: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required, Validators.pattern(/^te.*/i)]),
+    cin: new FormControl('', [Validators.required, Validators.pattern(/^[A-Za-z]{1,2}\d{6,}$/)]),
     email: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@te\.com$/)]),
     password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
     passwordConf: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/)]),
@@ -33,6 +34,7 @@ register(){
   this.submitted = true; 
   const userRegister : UserRegister = {
     id: this.registerForm.value.id,
+    cin: this.registerForm.value.cin,
     email: this.registerForm.value.email,
     password: this.registerForm.value.password,
     first_Name: this.registerForm.value.firstName,

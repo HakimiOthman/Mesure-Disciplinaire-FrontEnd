@@ -27,6 +27,15 @@ data-sidebar-position="fixed" data-header-position="fixed">
               <span *ngIf="registerForm.controls['id'].hasError('pattern') && registerForm.controls['id'].touched">Identifiant doit commencer par "te"</span>
           </p>
 
+          <div class="mb-3">
+              <label for="id" class="form-label">CIN</label>
+              <input placeholder="XXXXXXXX" type="text" class="form-control" id="cin" aria-describedby="textHelxèp" value="CIN" formControlName="cin">
+          </div>
+          <p class="text-danger fw-bold">
+              <span *ngIf="registerForm.controls['cin'].hasError('required') && registerForm.controls['id'].touched">cin requis</span>
+              <span *ngIf="registerForm.controls['cin'].hasError('pattern') && registerForm.controls['id'].touched">cin non valid</span>
+          </p>
+
         <div class="mb-3">
           <label for="lastName" class="form-label">Nom</label>
           <input type="text" class="form-control" id="lastName" aria-describedby="textHelp" formControlName="lastName">

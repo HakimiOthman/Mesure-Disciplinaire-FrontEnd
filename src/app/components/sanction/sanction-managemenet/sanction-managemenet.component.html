@@ -1,3 +1,5 @@
+<p-confirmPopup />
+
 <p-toast></p-toast>
 <div class="card">
     <div class="card-body">   
@@ -107,8 +109,8 @@
                         </td> 
                         <td class="border-bottom-0  pb-3">
                         <h6 class="fw-semibold mb-0 fs-4">
-                            <i title="Modifier" class="ti ti-edit-circle me-2 icone-link fs-5" ></i>
-                            <i title="Supprimer"  class="ti ti-trash me-2 icone-link fs-5" data-bs-toggle="modal" data-bs-target="#exampleModal" ></i> 
+                            <i title="Modifier" class="ti ti-edit-circle me-2 icone-link fs-5" [routerLink]="['/dashboard/update-sanction', sanction.id]" ></i>
+                            <i title="Supprimer"  class="ti ti-trash me-2 icone-link fs-5" data-bs-toggle="modal" data-bs-target="#exampleModal" (click)="confirm1($event,sanction.id)" ></i> 
                         </h6>
                         </td>
                     </tr>

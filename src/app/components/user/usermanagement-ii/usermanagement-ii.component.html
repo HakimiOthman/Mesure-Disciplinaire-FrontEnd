@@ -26,6 +26,7 @@
                   <div class="mb-2 mb-sm-0">
                       <h5 class="card-title fw-semibold"><i class="ti ti-briefcase me-2" style="font-size: 25px;"></i>Informations Professionnelles</h5>
                       <p><strong>Identifiant : </strong>{{currentUser.id}}</p>
+                      <p><strong>TE : </strong>{{currentUser.employeeId}}</p>
                       <p><strong>Position : </strong>{{currentUser.position}}</p>
                       <p><strong>Département : </strong>{{currentUser.department}}</p>
                       <p><strong>Site : </strong>{{currentUser.site}}</p>
@@ -106,7 +107,7 @@
                 <tr class="text-dark fs-4">
                     <th class="border-bottom-0 pe-4">#</th>
                     <th class="border-bottom-0 pb-3">
-                      <div class="fs-3">Employee ID
+                      <div class="fs-3">TE
                         <p-columnFilter type="text" field="employeeId" display="menu" />
                       </div>  
                     </th>

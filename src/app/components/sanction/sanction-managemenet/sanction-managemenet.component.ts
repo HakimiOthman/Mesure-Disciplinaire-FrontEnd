@@ -4,12 +4,13 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { SanctionService } from 'src/app/services/sanction.service';
 import { DetailsSanctionComponent } from '../details-sanction/details-sanction.component';
 import { AuthService } from 'src/app/services/auth.service';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-sanction-managemenet',
   templateUrl: './sanction-managemenet.component.html',
   styleUrls: ['./sanction-managemenet.component.css'],
-  providers: [DialogService, MessageService]
+  providers: [DialogService, MessageService,ConfirmationService]
 })
 export class SanctionManagemenetComponent implements OnInit {
   @ViewChild('dialogHeader') dialogHeader?: TemplateRef<any>
@@ -17,7 +18,7 @@ export class SanctionManagemenetComponent implements OnInit {
   loading: boolean = true;
   ref: DynamicDialogRef | undefined;
   currentSanctionRequest : any = undefined; 
-  constructor(private authService : AuthService, private sanctionService: SanctionService, public dialogService: DialogService, public messageService: MessageService) {}
+  constructor(private authService : AuthService, private sanctionService: SanctionService, public dialogService: DialogService, public messageService: MessageService,private confirmationService: ConfirmationService) {}
 
   ngOnInit(): void {
     this.getAllSanctionRequests();
@@ -47,6 +48,25 @@ export class SanctionManagemenetComponent implements OnInit {
         console.error('Error retrieving sanction requests:', error);
       }
     );
+  }
+  confirm1(event: Event, id: number) {
+    this.confirmationService.confirm({
+      target: event.target as EventTarget,
+      message: 'Are you sure you want to proceed?',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.sanctionService.deleteSanction(id).subscribe((data) => {
+          console.log('data', data)
+          this.messageService.add({ severity: 'success', summary: 'Effectué', detail: "Sanctiona été supprimer difinitivement ", life: 3000 });
+          this.ngOnInit();
+
+        }, (error) => {
+          console.log(error)
+
+          this.messageService.add({ severity: 'error', summary: 'Erreur', detail: "Une erreur est survenue lors de l'exécution de l'opération. ", life: 3000 });
+        });
+      }
+    });
   }
   displayFaultDetails(){
     alert("tes test") 
