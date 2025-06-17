@@ -11,7 +11,7 @@ import { AuthGuardGuard } from './guards/auth-guard.guard';
 import { NotFoundComponent } from './components/Dashboard/errors/not-found/not-found.component';
 import { AdminGuard } from './guards/admin.guard';
 import { AccessDeniedComponent } from './components/Dashboard/errors/access-denied/access-denied.component';
-import  { AuthLoginGuard } from './guards/auth-login.guard';
+import { AuthLoginGuard } from './guards/auth-login.guard';
 import { EmployeemanagementComponent } from './components/employee/employeemanagement/employeemanagement.component';
 import { AddEmployeeComponent } from './components/employee/add-employee/add-employee.component';
 import { UpdateEmployeeComponent } from './components/employee/update-employee/update-employee.component';
@@ -32,36 +32,37 @@ import { MeetingManagementComponent } from './components/Meeting/meeting-managem
 import { MeetingReportComponent } from './components/Meeting/meeting-report/meeting-report.component';
 import { EmployeeNewStatusComponent as EmployeeNewStatusMeeting } from './components/Meeting/employee-new-status/employee-new-status.component';
 import { DecisionStepComponent as DecisionStepMeeting } from './components/Meeting/decision-step/decision-step.component';
+import { UpdateSanctionComponent } from './components/sanction/update-sanction/update-sanction.component';
 
 const routes: Routes = [
   {
-    path : 'pdf',
+    path: 'pdf',
     component: SanctionPdfGeneratorComponent
   },
   {
-    path:'', 
+    path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
   {
-    path:'unauthorized',
-    component: AccessDeniedComponent 
+    path: 'unauthorized',
+    component: AccessDeniedComponent
   }
   ,
   {
-    path:'login', 
+    path: 'login',
     component: LoginComponent,
     canActivate: [AuthLoginGuard]
   },
   {
-    path:'register',
+    path: 'register',
     component: RegisterComponent
   },
   {
-    path:'dashboard',
+    path: 'dashboard',
     component: LayoutComponent,
     canActivate: [AuthGuardGuard],
-    children : [
+    children: [
       {
         path: '',
         component: IndexComponent
@@ -76,9 +77,10 @@ const routes: Routes = [
         path: 'add-user',
         component: AddUserComponent,
         // canActivate: [RoleGuard],
-        data: { expectedRoles: ['admin', 'superadmin']
-          
-         }
+        data: {
+          expectedRoles: ['admin', 'superadmin']
+
+        }
       },
       {
         path: 'update-user/:id',
@@ -87,14 +89,14 @@ const routes: Routes = [
         data: { expectedRoles: ['admin', 'superadmin'] }
       },
       {
-        path:'employee-management',
+        path: 'employee-management',
         component: EmployeemanagementComponent,
         canActivate: [RoleGuard],
         data: { expectedRoles: ['admin', 'superadmin'] }
       },
       {
-        path:'add-employee',
-        component : AddEmployeeComponent,
+        path: 'add-employee',
+        component: AddEmployeeComponent,
         canActivate: [RoleGuard],
         data: { expectedRoles: ['admin', 'superadmin'] }
       },
@@ -132,7 +134,7 @@ const routes: Routes = [
         path: 'recieved-requests',
         component: RecievedRequestsComponent,
         canActivate: [RoleGuard],
-        data: { expectedRoles: ['admin', 'superadmin' , 'chief'] },
+        data: { expectedRoles: ['admin', 'superadmin', 'chief'] },
         children: [
           {
             path: 'request',
@@ -146,7 +148,7 @@ const routes: Routes = [
             path: 'decision-step',
             component: DecisionStepComponent
           }
-        
+
         ]
       },
       {
@@ -156,19 +158,25 @@ const routes: Routes = [
       {
         path: 'decision-step/:userId/:decision',
         component: DecisionStepComponent,
-        canActivate: [ SuperAdminGuard ]
+        canActivate: [SuperAdminGuard]
       },
       {
         path: 'hr-sanction',
         component: HrSanctionComponent,
-        canActivate: [ SuperAdminGuard ]
+        canActivate: [SuperAdminGuard]
+      },
+      {
+        path: 'update-sanction/:id',
+        component: UpdateSanctionComponent,
+        canActivate: [RoleGuard],
+        data: { expectedRoles: ['admin', 'superadmin'] }
       },
       {
         path: 'meeting-management',
         component: MeetingManagementComponent,
         canActivate: [RoleGuard],
         data: { expectedRoles: ['admin', 'superadmin'] },
-        children : [
+        children: [
           {
             path: 'meeting-report',
             component: MeetingReportComponent

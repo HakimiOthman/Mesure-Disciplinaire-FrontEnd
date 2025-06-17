@@ -37,6 +37,7 @@ export class AddSanctionRequestComponent {
   };
   addSanctionForm = new FormGroup({
     employee: new FormControl('', Validators.required),
+    type: new FormControl('',Validators.required),
     faultTitle: new FormControl('', Validators.required),
     faultTitleAr: new FormControl('', /*[this.customValidator()]*/),
     sanctionDate: new FormControl('', Validators.required),
@@ -138,6 +139,7 @@ addSanction(){
     var sanction = { 
       description: this.addSanctionForm.value.sanctionDescription,
       date_demande: this.addSanctionForm.value.sanctionDate,
+      type: this.addSanctionForm.value.type,
       fault: fault,
       employeeId: this.selectedEmployee?.id,
       requesterId: localStorage.getItem('userId'),

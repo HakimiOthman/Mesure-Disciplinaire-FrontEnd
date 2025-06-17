@@ -87,6 +87,7 @@ export class SanctionService {
     formData.append('Request_Date', sanction.date_demande);
     formData.append('EmployeeId', sanction.employeeId);
     formData.append('RequesterId', sanction.requesterId);
+    formData.append('Type',sanction.type);
 
     // Optional: handle fault binding manually if needed
     if (isNewFault) {
@@ -103,6 +104,24 @@ export class SanctionService {
 
     return this.http.post(`${this.url}api/SanctionRequests`, formData);
   }
+  updateSanction(id: number, sanctionData: any, files: File[]) {
+    const formData = new FormData();
+
+    for (let key in sanctionData) {
+      if (sanctionData[key] !== undefined && sanctionData[key] !== null) {
+        formData.append(key, sanctionData[key]);
+      }
+    }
+
+    files.forEach(file => {
+      formData.append('files', file);
+    });
+
+    return this.http.put(`/api/sanctionrequests/${id}`, formData);
+  }
+
+
+
 
   deleteSanction(id: number) {
     return this.http.delete(`${this.url}api/SanctionRequests/${id}`);

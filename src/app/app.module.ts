@@ -14,6 +14,9 @@ import { MessagesModule } from 'primeng/messages';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { UpdateSanctionComponent } from './components/sanction/update-sanction/update-sanction.component';
+import { ConfirmPopupModule } from 'primeng/confirmpopup';
+import { FilePondModule } from 'ngx-filepond';
 
 @NgModule({
   declarations: [
@@ -22,18 +25,22 @@ import { ProgressBarModule } from 'primeng/progressbar';
     RegisterComponent,
     NotFoundComponent,
     AccessDeniedComponent,
+    UpdateSanctionComponent,
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
-    ReactiveFormsModule, 
+    ReactiveFormsModule,
     HttpClientModule,
     LayoutModule,
     BrowserAnimationsModule,
     MessagesModule,
     ToastModule,
+    ConfirmPopupModule,
     ButtonModule,
-    ProgressBarModule
+    ProgressBarModule,
+    FilePondModule,
+
   ],
   providers: [],
   bootstrap: [AppComponent]
