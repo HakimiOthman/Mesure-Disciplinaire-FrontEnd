@@ -125,7 +125,7 @@ export class EmployeeService {
     return this.http.get(this.url + "/getEmployeeAccountById/" + id)
   }
   getEmployeeWithStatistics(id: string) {
-    return this.http.get(this.url + 'Employee/GetEmployeeWithStatistics?userId=' + id);
+    return this.http.get(this.url + '/GetEmployeeWithStatistics?userId=' + id);
   }
 
   async addMultiEmployeeArabicInfo(employees: any[]): Promise<boolean> {
@@ -144,6 +144,6 @@ export class EmployeeService {
   }
 
   getArabicInfo(sanctionId: number): Observable<any> {
-    return this.http.get<any>(this.url + 'Employee/getArInfo?sanctionId=' + sanctionId);
+    return this.http.get<any>(this.url + '/getArInfo?sanctionId=' + sanctionId);
   }
 }

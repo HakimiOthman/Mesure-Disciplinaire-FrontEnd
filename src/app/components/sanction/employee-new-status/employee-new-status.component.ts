@@ -41,16 +41,16 @@ export class EmployeeNewStatusComponent {
           this.getEmployee(data.userId).subscribe((employee: any) => {
             this.employee = employee;
           });
-          this.getSanction(data.userId).subscribe((sanctions: any) => {
-            this.sanctions = sanctions;
-            console.log("sanctions : ", sanctions)
-          });
+          // this.getSanction(data.userId).subscribe((sanctions: any) => {
+          //   this.sanctions = sanctions;
+          //   console.log("sanctions : ", sanctions)
+          // });
         }
-        if(data.decision)
-         {
-          let decision = this.steps.find(s => s.label == data.decision)
-          this.decision = decision
-        }
+        // if(data.decision)
+        //  {
+        //   let decision = this.steps.find(s => s.label == data.decision)
+        //   this.decision = decision
+        // }
       });
     }
 

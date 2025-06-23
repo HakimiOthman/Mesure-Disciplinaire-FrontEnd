@@ -45,6 +45,8 @@ export class DecisionStepComponent {
     });
 
     this.globalDataService.currentData.subscribe((data: any) => {
+      console.log("decision step TS : ------");
+      console.log(this.globalDataService.currentData);
       if (data.sanctionId) {
         this.getEmployee(data.sanctionId).subscribe((arData: any) => {
           this.employee = arData;
