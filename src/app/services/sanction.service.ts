@@ -1,17 +1,38 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError, retry, tap } from 'rxjs/operators';
+
+// Interfaces pour la sécurité des types (ajoutées/mises à jour)
+interface ValidationResult {
+  SanctionId: number;
+  MeetingDate?: Date;
+}
+
+interface MeetingValidationResult {
+  success: boolean;
+  meetingId?: number;
+  meetingDate?: Date;
+  message?: string;
+}
+
+interface QrCodeResponse {
+  qrCodeData: string;
+  sessionId?: string;
+}
+
+interface WhatsAppResponse {
+  success: boolean;
+  messageId?: string;
+  message?: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class SanctionService {
   private url = 'https://localhost:7155/';
-  private wtspUrl = 'http://localhost:3000/'
-
-  // private mediaUploadUrl = 'https://graph.facebook.com/v19.0/363860123475290/media';
-  // private messageSendUrl = 'https://graph.facebook.com/v19.0/363860123475290/messages';  
-  // private token = 'EAAOVHQERMMABOZBDPqNt63h5rudnAx4V411iYwca71NEE6B0sgY2BqscIyAKmLmzPlT819SSoU69WsIGwuutHhgRGlEiEYuZAgh8yIvQ5eAUmDyrOkZBoYT3xDsPNRxUetohNY7IVd6efEKh2jaCJ3zaS4GszIZCvHVeomEUNusBDcJ4MsjUA6JbdoLUKqTjf0zA8uNh558LeONgjZAUQW3WhpRoZD'; // long lived token 
+  private wtspUrl = 'http://localhost:3000/';
 
   constructor(private http: HttpClient) { }
 
@@ -87,9 +108,8 @@ export class SanctionService {
     formData.append('Request_Date', sanction.date_demande);
     formData.append('EmployeeId', sanction.employeeId);
     formData.append('RequesterId', sanction.requesterId);
-    formData.append('Type',sanction.type);
+    formData.append('Type', sanction.type);
 
-    // Optional: handle fault binding manually if needed
     if (isNewFault) {
       formData.append('FaultTitle', sanction.fault.title);
       formData.append('FaultTitleAr', sanction.fault.titleAr);
@@ -99,43 +119,62 @@ export class SanctionService {
     }
 
     files.forEach((file: File) => {
-      formData.append('attachments', file); // same name as parameter in backend
+      formData.append('attachments', file);
     });
 
     return this.http.post(`${this.url}api/SanctionRequests`, formData);
   }
-  updateSanction(id: number, sanctionData: any, files: File[]) {
-    const formData = new FormData();
 
-    for (let key in sanctionData) {
-      if (sanctionData[key] !== undefined && sanctionData[key] !== null) {
-        formData.append(key, sanctionData[key]);
-      }
+  updateSanction(id: number, updatedSanction: any): Observable<any> {
+    const formData = new FormData();
+    console.log("id ========== ", id);
+    // Append each property to the FormData
+    formData.append('Id', id.toString());
+    formData.append('Type', updatedSanction.type || '');
+    formData.append('Description', updatedSanction.description || '');
+    formData.append('Request_Date', updatedSanction.request_Date || '');
+    formData.append('ValidationLevel', updatedSanction.validationLevel || '');
+    formData.append('validate', updatedSanction.validate?.toString() || 'false');
+    formData.append('isCancelled', updatedSanction.isCancelled?.toString() || 'false');
+
+    // Handle optional fields
+    if (updatedSanction.faultId) {
+      formData.append('FaultId', updatedSanction.faultId.toString());
+    }
+    if (updatedSanction.employeeId) {
+      formData.append('EmployeeId', updatedSanction.employeeId.toString());
+    }
+    if (updatedSanction.requesterId) {
+      formData.append('RequesterId', updatedSanction.requesterId.toString());
+    }
+    if (updatedSanction.lastValidatorId) {
+      formData.append('LastValidatorId', updatedSanction.lastValidatorId.toString());
     }
 
-    files.forEach(file => {
-      formData.append('files', file);
-    });
+    // Handle file upload
+    if (updatedSanction.file && updatedSanction.file instanceof File) {
+      formData.append('File', updatedSanction.file);
+    } else if (updatedSanction.attachments) {
+      // If no new file but existing attachments
+      formData.append('Attachments', updatedSanction.attachments);
+    }
 
-    return this.http.put(`/api/sanctionrequests/${id}`, formData);
+    console.log('FormData contents:');
+    for (let [key, value] of (formData as any).entries()) {
+      console.log(key, value);
+    }
+
+
+    return this.http.put(`${this.url}api/SanctionRequests/${id}`, formData);
   }
-
-
 
 
   deleteSanction(id: number) {
     return this.http.delete(`${this.url}api/SanctionRequests/${id}`);
   }
 
-
   respondRequest(body: any) {
     return this.http.post(this.url + 'RequestStatuses', body);
-  }
-
-
-  private handleError(error: HttpErrorResponse) {
-    console.error('Error:', error);
-    return throwError('An error occurred; please try again later.');
   }
 
   getCurrentSanctions(userId: string): Observable<any> {
@@ -145,9 +184,25 @@ export class SanctionService {
         catchError(this.handleError)
       );
   }
+  refuseSanction(id: number, payload: { validate: boolean; isCancelled: boolean }) {
+    return this.http.put(`${this.url}api/SanctionRequests/${id}/refuse`, payload);
+  }
+  validateSanction(id: number, payload: { validate: boolean; isCancelled: boolean; send: boolean }) {
+    return this.http.put(`${this.url}api/SanctionRequests/${id}/validate`, payload);
+  }
 
+  validateEpSanction(payload: {
+    sanctionId: number;
+    validate: boolean;
+    isCancelled: boolean;
+    send: boolean;
+    meetingDate: string;
+  }) {
+    console.log("SEEEEEEEEEEERVICE ");
+    return this.http.put(`${this.url}api/SanctionRequests/${payload.sanctionId}/validate-ep`, payload);
+  }
 
-  // in case of validation request we need to add the decision
+  // Méthode addDecision existante de l'utilisateur
   addDecision(decision: any, send: boolean, file?: File): Observable<any> {
     const formData = new FormData();
     console.log('decision', decision);
@@ -158,18 +213,15 @@ export class SanctionService {
       formData.append('file', file);
     formData.append('send', send.toString());
     const apiUrl = `${this.url}postDecision`;
-    console.log('formData', formData);
-    debugger;
-    return this.http.post(apiUrl, formData)
+    console.log('formData addDecision : ', formData);
+    return this.http.post<any>(apiUrl, formData);
   }
 
-  // in the opposite case we need to add the refusal by changing request vaidate status to false 
   refuseRequest(id: number): Observable<any> {
     const url = `${this.url}refuseRequest?id=${id}`;
     return this.http.put(url, {});
   }
 
-  //send message via whatsappweb.js : 
   generateQrCode(): Observable<any> {
     return this.http.get(`${this.wtspUrl}generate-qr`);
   }
@@ -183,80 +235,73 @@ export class SanctionService {
     return this.http.post(`${this.wtspUrl}send-message`, formData);
   }
 
+  addValidationStatus(requestStatus: any): Observable<any> {
+    return this.http.post('/api/RequestStatuses', requestStatus);
+  }
 
-  // ===>  Whatsap tests: ( this is using whatsapp cloud api ) 
-  // wtspTest(to : string){
-  //   const headers = new HttpHeaders({
-  //     'Authorization': `Bearer ${this.token}`,
-  //     'Content-Type': 'application/json'
-  //   });
-
-  //   const body = {
-  //     messaging_product: 'whatsapp',
-  //     to: to,
-  //     type: 'template',
-  //     template: {
-  //       name: 'hello_world',
-  //       language: {
-  //         code: 'en_US'
-  //       }
-  //     }
+  // // Méthode validateSanction manquante - AJOUTÉE
+  // validateSanction(sanctionId: number, sendEmail: boolean, file: File): Observable<any> {
+  //   // Utiliser addDecision pour valider une sanction sans décision EP
+  //   const decision = {
+  //     SanctionId: sanctionId,
+  //     validate: true // ou un autre statut approprié
   //   };
 
-  //   return this.http.post(this.messageSendUrl, body, { headers: headers });
-
-  // }
-
-  // uploadMedia(file?: File): Observable<any> {
-  //   const headers = new HttpHeaders({
-  //     'Authorization': `Bearer ${this.token}`
-  //   });
-
-  //   const formData = new FormData();
-  //   if (file !== undefined && file !== null)
-  //     formData.append('file', file);
-
-  //   formData.append('messaging_product', 'whatsapp');
-
-  //   return this.http.post(this.mediaUploadUrl, formData, { headers: headers })
+  //   return this.addDecision(decision, sendEmail, file)
   //     .pipe(
+  //       tap(response => console.log('Sanction validée:', response)),
   //       catchError(this.handleError)
   //     );
   // }
 
-  // sendMessageWithMedia(to: string, mediaId: string): Observable<any> {
-  //   const headers = new HttpHeaders({
-  //     'Authorization': `Bearer ${this.token}`,
-  //     'Content-Type': 'application/json'
-  //   });
+  // Méthode addMeeting améliorée (remplace l'ancienne version de l'utilisateur)
+  addMeeting(meetingData: ValidationResult, file: File, sendEmail: boolean): Observable<MeetingValidationResult> {
+    const url = `${this.url}postMeeting`; // Utilisation de l'URL de l'utilisateur
 
-  //   const body = {
-  //     messaging_product: 'whatsapp',
-  //     to: to,
-  //     type: 'document',
-  //     document: {
-  //       id: mediaId
-  //     }
-  //   };
-
-  //   return this.http.post(this.messageSendUrl, body, { headers: headers })
-  //     .pipe(
-  //       catchError(this.handleError)
-  //     );
-  // }
-
-  addMeeting(meeting: any, file?: File, send: boolean = false): Observable<any> {
-
-    const formData: FormData = new FormData();
-    formData.append('SanctionId', meeting.SanctionId.toString());
-    formData.append('Meeting_Date', meeting.MeetingDate.toISOString());
-    if (file) {
-      formData.append('file', file, file.name);
+    // Validation côté client avant l'envoi
+    if (!meetingData.SanctionId) {
+      return throwError(() => new Error('ID de sanction requis'));
     }
-    formData.append('send', send.toString());
 
-    const apiUrl = `${this.url}postMeeting`;
-    return this.http.post<any>(apiUrl, formData);
+    if (!meetingData.MeetingDate) {
+      return throwError(() => new Error('Date de réunion requise'));
+    }
+
+    const meetingDate = new Date(meetingData.MeetingDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (meetingDate <= today) {
+      return throwError(() => new Error('La date de réunion doit être dans le futur'));
+    }
+
+    const formData = new FormData();
+    formData.append('SanctionId', meetingData.SanctionId.toString());
+    formData.append('Meeting_Date', meetingData.MeetingDate.toISOString()); // Utilisation de Meeting_Date
+    formData.append('send', sendEmail.toString()); // Utilisation de send
+    formData.append('meetingType', 'ep'); // Spécifier le type de réunion
+
+    if (file) {
+      formData.append('file', file, file.name); // Utilisation de 'file' et 'file.name'
+    }
+
+    // Headers spécifiques pour les réunions EP (peut être adapté si non géré côté serveur)
+    const headers = new HttpHeaders({
+      'X-Meeting-Type': 'entretien-prealable',
+      'X-Validation-Required': 'true'
+    });
+
+    return this.http.post<MeetingValidationResult>(url, formData, { headers })
+      .pipe(
+        retry(2),
+        tap(response => {
+          console.log('Réunion EP programmée:', response);
+          if (response.success) {
+            console.log(`Réunion créée avec l'ID: ${response.meetingId} pour le ${response.meetingDate}`);
+          }
+        }),
+        catchError(this.handleMeetingError)
+      );
   }
 
   getMeetings() {
@@ -278,6 +323,143 @@ export class SanctionService {
     }
   }
 
+  // Nouvelles méthodes pour la gestion des réunions (ajoutées)
+  getMeetingDetails(meetingId: number): Observable<any> {
+    const url = `${this.url}meetings/${meetingId}`;
 
+    return this.http.get(url)
+      .pipe(
+        tap(response => console.log('Détails de la réunion:', response)),
+        catchError(this.handleError)
+      );
+  }
 
+  cancelMeeting(meetingId: number, reason?: string): Observable<any> {
+    const url = `${this.url}meetings/${meetingId}/cancel`;
+
+    const body = reason ? { reason } : {};
+
+    return this.http.post(url, body)
+      .pipe(
+        tap(response => console.log('Réunion annulée:', response)),
+        catchError(this.handleError)
+      );
+  }
+
+  rescheduleMeeting(meetingId: number, newDate: Date): Observable<any> {
+    const url = `${this.url}meetings/${meetingId}/reschedule`;
+
+    const body = {
+      newDate: newDate.toISOString(),
+      meetingType: 'ep'
+    };
+
+    return this.http.post(url, body)
+      .pipe(
+        tap(response => console.log('Réunion reprogrammée:', response)),
+        catchError(this.handleError)
+      );
+  }
+
+  getSanctionMeetings(sanctionId: number): Observable<any[]> {
+    const url = `${this.url}sanctions/${sanctionId}/meetings`;
+
+    return this.http.get<any[]>(url)
+      .pipe(
+        tap(response => console.log('Réunions de la sanction:', response)),
+        catchError(this.handleError)
+      );
+  }
+
+  validateMeetingDate(date: Date, duration: number = 60): Observable<{ available: boolean; conflicts?: any[] }> {
+    const url = `${this.url}meetings/validate-date`;
+
+    const body = {
+      date: date.toISOString(),
+      duration: duration
+    };
+
+    return this.http.post<{ available: boolean; conflicts?: any[] }>(url, body)
+      .pipe(
+        tap(response => console.log('Validation de date:', response)),
+        catchError(this.handleError)
+      );
+  }
+
+  getAvailableSlots(startDate: Date, endDate: Date): Observable<Date[]> {
+    const url = `${this.url}meetings/available-slots`;
+
+    const params = {
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString()
+    };
+
+    return this.http.get<Date[]>(url, { params })
+      .pipe(
+        tap(response => console.log('Créneaux disponibles:', response)),
+        catchError(this.handleError)
+      );
+  }
+
+  // Gestion d'erreur spécifique pour les réunions (ajoutée)
+  private handleMeetingError = (error: HttpErrorResponse): Observable<never> => {
+    let errorMessage = 'Une erreur est survenue lors de la programmation de la réunion';
+
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Erreur client: ${error.error.message}`;
+    } else {
+      switch (error.status) {
+        case 400:
+          errorMessage = error.error?.message || 'Données de réunion invalides';
+          break;
+        case 409:
+          errorMessage = 'Conflit de planning - créneau non disponible';
+          break;
+        case 422:
+          errorMessage = 'Date de réunion invalide ou dans le passé';
+          break;
+        case 500:
+          errorMessage = 'Erreur serveur lors de la programmation de la réunion';
+          break;
+        default:
+          errorMessage = `Erreur ${error.status}: ${error.error?.message || 'Erreur inconnue'}`;
+      }
+    }
+
+    console.error('Erreur de programmation de réunion:', error);
+    return throwError(() => new Error(errorMessage));
+  };
+
+  // Gestion d'erreur générale (mise à jour pour inclure les cas 401, 403, 404)
+  private handleError = (error: HttpErrorResponse): Observable<never> => {
+    let errorMessage = 'Une erreur est survenue';
+
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Erreur: ${error.error.message}`;
+    } else {
+      switch (error.status) {
+        case 400:
+          errorMessage = 'Requête invalide';
+          break;
+        case 401:
+          errorMessage = 'Non autorisé';
+          break;
+        case 403:
+          errorMessage = 'Accès interdit';
+          break;
+        case 404:
+          errorMessage = 'Ressource non trouvée';
+          break;
+        case 500:
+          errorMessage = 'Erreur serveur interne';
+          break;
+        default:
+          errorMessage = `Erreur ${error.status}: ${error.message}`;
+      }
+    }
+
+    console.error('Erreur API:', error);
+    return throwError(() => new Error(errorMessage));
+  };
 }
+

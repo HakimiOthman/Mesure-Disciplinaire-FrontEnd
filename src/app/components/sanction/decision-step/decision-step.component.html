@@ -1,98 +1,351 @@
-<!-- <p>PDF generation tries</p>
- <img [src]="src" alt=""> 
- <button (click)="send()">send</button>-->
- <!-- <button (click)="generatePdf()">generate </button>--> 
- <!-- <button (click)="prepareMsg()">test</button> -->
+<!-- Main container -->
+<div class='row mt-3'>
+  <!-- Left sidebar for distribution options -->
+  <div class="col-lg-3">
+    <div class="card" style="margin: auto !important;">
+      <div class="card-body">
+        <h3 class="fw-bolder lh-sm mb-5">Distribué par</h3>
+        
+        <!-- Loading spinner for initial data -->
+        <div *ngIf="loading" class="d-flex justify-content-center mb-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
 
- <div class='row mt-3' >
-    <div class="col-lg-3">
-        <div class="card" style="margin: auto !important;">
-            <div class="card-body">
-                <h3 class="fw-bolder lh-sm mb-5">Distibué par  </h3>
-                <div class="container mt-4">
-                  <div class="radio-tile-group">
-                    <div class="input-container">
-                      <input id="gmail" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
-                      <div class="radio-tile">
-                        <div class="icon walk-icon">
-                          <i class="ti ti-brand-gmail" style="font-size: 24px;"></i>
-                        </div>
-                        <label for="gmail" class="radio-tile-label">Gmail</label>
-                      </div>
-                    </div>
-                
-                    <div class="input-container">
-                      <input id="whatsapp" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
-                      <div class="radio-tile">
-                        <div class="icon bike-icon">
-                          <i class="ti ti-brand-whatsapp" style="font-size: 24px;"></i>
-                        </div>
-                        <label for="whatsapp" class="radio-tile-label">Whatsapp</label>
-                      </div>
-                    </div>
-                
-                    <div class="input-container">
-                      <input id="download" class="radio-button" type="checkbox" name="radio" (change)="onCheckboxChange($event)">
-                      <div class="radio-tile">
-                        <div class="icon car-icon">
-                          <i class="ti ti-cloud-download" style="font-size: 24px;"></i>
-                        </div>
-                        <label for="download" class="radio-tile-label">Télécharger</label>
-                      </div>
-                    </div>
-                  </div>
+        <!-- Distribution options -->
+        <div class="container mt-4" *ngIf="!loading">
+          <div class="radio-tile-group">
+            <!-- Gmail option -->
+            <div class="input-container">
+              <input 
+                id="gmail" 
+                class="radio-button" 
+                type="checkbox" 
+                name="radio" 
+                [disabled]="processingValidation"
+                (change)="onCheckboxChange($event)">
+              <div class="radio-tile" [class.disabled]="processingValidation">
+                <div class="icon walk-icon">
+                  <i class="ti ti-brand-gmail" style="font-size: 24px;"></i>
                 </div>
-                
+                <label for="gmail" class="radio-tile-label">Gmail</label>
+              </div>
+            </div>
+
+            <!-- WhatsApp option -->
+            <div class="input-container">
+              <input 
+                id="whatsapp" 
+                class="radio-button" 
+                type="checkbox" 
+                name="radio"
+                [disabled]="processingValidation"
+                (change)="onCheckboxChange($event)">
+              <div class="radio-tile" [class.disabled]="processingValidation">
+                <div class="icon bike-icon">
+                  <i class="ti ti-brand-whatsapp" style="font-size: 24px;"></i>
+                </div>
+                <label for="whatsapp" class="radio-tile-label">WhatsApp</label>
+              </div>
+            </div>
+
+            <!-- Download option -->
+            <div class="input-container">
+              <input 
+                id="download" 
+                class="radio-button" 
+                type="checkbox" 
+                name="radio"
+                [disabled]="processingValidation"
+                (change)="onCheckboxChange($event)">
+              <div class="radio-tile" [class.disabled]="processingValidation">
+                <div class="icon car-icon">
+                  <i class="ti ti-cloud-download" style="font-size: 24px;"></i>
+                </div>
+                <label for="download" class="radio-tile-label">Télécharger</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Removed the validate button section -->
+
+        <!-- Error/Success messages -->
+        <div class="mt-3">
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="ti ti-alert-circle me-2"></i>
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="clearMessages()"></button>
+          </div>
+          
+          <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="ti ti-check-circle me-2"></i>
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="clearMessages()"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content area -->
+  <div class="col-lg-9">
+    <div class="card overflow-auto" style="margin: auto !important; height: 80vh; overflow-x: hidden !important;">
+      <div class="card-body">
+        
+        <!-- Loading state for main content -->
+        <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="height: 60vh;">
+          <div class="text-center">
+            <div class="spinner-border text-primary mb-3" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted">Chargement des données...</p>
+          </div>
+        </div>
+
+        <!-- Main content when not loading -->
+        <div *ngIf="!loading">
+          <!-- PDF Generator Section -->
+          <div *ngIf="(decision != 'ep' || pvDate != null) && isDataComplete" 
+               class="d-flex justify-content-center align-items-center">
+            <div class="w-100">
+              <app-sanction-pdf-generator 
+                *ngIf="decision && employee" 
+                [employee]="employee" 
+                [decision]="decision"
+                [pvDate]="pvDate">
+              </app-sanction-pdf-generator>
+            </div>
+          </div>
+
+          <!-- Missing Decision Warning -->
+          <div *ngIf="!decision && !loading" 
+               class="d-flex justify-content-center align-items-center" 
+               style="height: 40vh;">
+            <div class="text-center">
+              <i class="ti ti-alert-triangle text-warning mb-3" style="font-size: 48px;"></i>
+              <h5 class="text-muted">Vous devez sélectionner une <strong>Sanction</strong></h5>
+            </div>
+          </div>
+
+          <!-- Missing Data Form -->
+          <div *ngIf="!isDataComplete && !loading" 
+               class="d-flex justify-content-center align-items-center">
+            <div class="w-100" style="max-width: 600px;">
+              <div class="card border-warning">
+                <div class="card-header bg-warning bg-opacity-10">
+                  <h4 class="fw-bolder mb-0">
+                    <i class="ti ti-database-exclamation me-2"></i>
+                    Données Manquantes
+                  </h4>
+                </div>
+                <div class="card-body">
+                  <div class="form-text mb-4 text-muted">
+                    <i class="ti ti-info-circle me-1"></i>
+                    Vous devez vérifier les données nécessaires pour générer le document
+                  </div>
                   
-                
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-9">
-        <div class="card overflow-auto" style="margin: auto !important; height: 80vh; overflow-x: hidden !important;">
-            <div class="card-body">
-              <div *ngIf="decision != 'ep' || pvDate != null " class="d-flex justify-content-center align-items-center">
-                <div *ngIf="this.employee.userAr && this.employee.titleAr && this.employee.cin " >
-                  <app-sanction-pdf-generator *ngIf="decision" [employee]="employee" [decision]="decision" [pvDate]="pvDate"></app-sanction-pdf-generator>
-                  <h5 class="text-muted mt-5" *ngIf="!decision">Vous devez selectionner une <b>Sanction</b> </h5>  
+                  <form (ngSubmit)="saveInputs()" #dataForm="ngForm">
+                    <div class="row g-3">
+                      <!-- Arabic Name -->
+                      <div class="col-md-6">
+                        <label for="userArInput" class="form-label">
+                          <i class="ti ti-user me-1"></i>
+                          Nom en Arabe *
+                        </label>
+                        <input 
+                          type="text" 
+                          class="form-control" 
+                          id="userArInput" 
+                          [(ngModel)]="userAr"
+                          name="userAr"
+                          required
+                          placeholder="الاسم بالعربية"
+                          [class.is-invalid]="!userAr && dataForm.submitted">
+                        <div class="invalid-feedback">
+                          Le nom en arabe est requis
+                        </div>
+                      </div>
+                      
+                      <!-- CIN -->
+                      <div class="col-md-6">
+                        <label for="cinInput" class="form-label">
+                          <i class="ti ti-id me-1"></i>
+                          CIN *
+                        </label>
+                        <input 
+                          type="text" 
+                          class="form-control" 
+                          id="cinInput" 
+                          [(ngModel)]="cin"
+                          name="cin"
+                          required
+                          placeholder="EE123456"
+                          pattern="^[A-Z]{1,2}[0-9]{6}$"
+                          [class.is-invalid]="!cin && dataForm.submitted">
+                        <div class="invalid-feedback">
+                          CIN valide requis (ex: EE123456)
+                        </div>
+                      </div>
+                      
+                      <!-- Fault in Arabic -->
+                      <div class="col-12">
+                        <label for="faultInput" class="form-label">
+                          <i class="ti ti-alert-circle me-1"></i>
+                          Faute en arabe *
+                        </label>
+                        <textarea 
+                          class="form-control" 
+                          id="faultInput" 
+                          [(ngModel)]="fault"
+                          name="fault"
+                          required
+                          rows="3"
+                          placeholder="وصف المخالفة بالعربية"
+                          [class.is-invalid]="!fault && dataForm.submitted">
+                        </textarea>
+                        <div class="invalid-feedback">
+                          La description de la faute en arabe est requise
+                        </div>
+                      </div>
+                      
+                      <!-- Submit Button -->
+                      <div class="col-12">
+                        <button 
+                          type="submit" 
+                          class="btn btn-primary"
+                          [disabled]="processingValidation">
+                          <i class="ti ti-device-floppy me-2"></i>
+                          {{ processingValidation ? 'Sauvegarde...' : 'Sauvegarder et Générer' }}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
                 </div>
-                <div *ngIf="! (this.employee.userAr && this.employee.titleAr && this.employee.cin) " >
-                  <h3 class="fw-bolder lh-sm mt-3">Données Manquée  </h3>
-                  <div id="emailHelp" class="form-text mb-3">Vous devez verifier les données necessaires pour générer le document</div>
-                  <div class="row g-3 mt-2" >
-                    <div class="col-md-6">
-                      <label for="inputEmail4" class="form-label">Nom en Arabe</label>
-                      <input type="text" class="form-control" id="inputEmail4" [(ngModel)]="userAr">
-                    </div>
-                    <div class="col-md-6">
-                      <label for="inputPassword4" class="form-label">CIN</label>
-                      <input type="text" class="form-control" id="inputPassword4" [(ngModel)]="cin">
-                    </div>
-                    <div class="col-12">
-                      <label for="inputAddress" class="form-label">Faute en arabe</label>
-                      <input type="text" class="form-control" id="inputAddress" [(ngModel)]="fault">
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: auto !important; margin-left: 8px;" (click)="saveInputs()">Génerer</button>
-                  </div>
               </div>
-              
-              <div *ngIf="decision == 'ep' && pvDate == null " class="d-flex justify-content-center align-items-center">
-                <h5 class="text-muted mt-5" >Vous pouvez pas envoyer une convocation sans planifier une reunion préalable </h5>  
-              </div>
-
             </div>
+          </div>
+
+          <!-- Meeting Date Warning for EP Decision -->
+          <div *ngIf="decision == 'ep' && pvDate == null && !loading" 
+               class="d-flex justify-content-center align-items-center" 
+               style="height: 40vh;">
+            <div class="text-center">
+              <i class="ti ti-calendar-exclamation text-danger mb-3" style="font-size: 48px;"></i>
+              <h5 class="text-muted">
+                Vous ne pouvez pas envoyer une convocation sans planifier une réunion préalable
+              </h5>
+              <p class="text-muted mt-2">
+                Veuillez sélectionner une date de réunion dans l'étape précédente.
+              </p>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
-
-
-<p-dialog header="Scanner Code Qr" [modal]="true" [(visible)]="visible" [style]="{ width: '25rem' , height: '25rem' }">
-  <div class="d-flex justify-content-center h-100 align-items-center" *ngIf="loading">
-    <p-progressSpinner ariaLabel="loading" /> 
+<!-- WhatsApp QR Code Dialog -->
+<p-dialog 
+  header="Scanner le Code QR" 
+  [modal]="true" 
+  [(visible)]="visible"
+  [style]="{ width: '25rem', height: '30rem' }"
+  [closable]="!loading"
+  [closeOnEscape]="!loading">
+  
+  <!-- Loading state for QR code -->
+  <div class="d-flex justify-content-center align-items-center h-100" *ngIf="loading">
+    <div class="text-center">
+      <p-progressSpinner ariaLabel="loading" />
+      <p class="mt-3 text-muted">Génération du code QR...</p>
+    </div>
   </div>
-  <div class="d-flex justify-content-center " *ngIf="!loading">
-    <img [src]="qrCode" alt="QR Code">
+  
+  <!-- QR Code display -->
+  <div class="d-flex flex-column justify-content-center align-items-center" *ngIf="!loading && qrCode">
+    <img [src]="qrCode" alt="QR Code WhatsApp" class="img-fluid mb-3" style="max-width: 250px;">
+    <p class="text-center text-muted small">
+      Scannez ce code QR avec votre application WhatsApp pour vous connecter.
+    </p>
+  </div>
+  
+  <!-- Error state for QR code -->
+  <div class="d-flex justify-content-center align-items-center h-100" *ngIf="!loading && !qrCode">
+    <div class="text-center">
+      <i class="ti ti-wifi-off text-danger mb-3" style="font-size: 48px;"></i>
+      <p class="text-muted">Erreur lors de la génération du code QR</p>
+      <button class="btn btn-outline-primary btn-sm" (click)="generateWtspQrCode()">
+        <i class="ti ti-refresh me-1"></i>
+        Réessayer
+      </button>
+    </div>
   </div>
 </p-dialog>
+
+<!-- Custom styles -->
+<style>
+.radio-tile-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.input-container {
+  position: relative;
+}
+
+.radio-button {
+  display: none;
+}
+
+.radio-tile {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.radio-tile:hover {
+  border-color: #007bff;
+  background-color: #f8f9ff;
+}
+
+.radio-tile.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.radio-button:checked + .radio-tile {
+  border-color: #007bff;
+  background-color: #e3f2fd;
+}
+
+.radio-tile-label {
+  margin: 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #f1f3f4;
+}
+
+.radio-button:checked + .radio-tile .icon {
+  background-color: #007bff;
+  color: white;
+}
+
+</style>

@@ -1,7 +1,8 @@
+<!-- Toast and Confirm Popup -->
+<p-toast></p-toast>
+<p-confirmPopup></p-confirmPopup>
 <div class="container mt-4">
-    <!-- Toast and Confirm Popup -->
-    <p-toast></p-toast>
-    <p-confirmPopup></p-confirmPopup>
+
 
     <!-- Breadcrumb and Header -->
     <div class="card mb-4">
@@ -9,7 +10,8 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb fw-semibold">
                     <li class="breadcrumb-item"><a routerLink="/dashboard/sanctions">Sanctions</a></li>
-                    <li class="breadcrumb-item"><a routerLink="/dashboard/sanctions/list">Toutes les demandes</a></li>
+                    <li class="breadcrumb-item"><a routerLink="/dashboard/sanction-management">Toutes les demandes</a>
+                    </li>
                     <li class="breadcrumb-item active" aria-current="page">Modifier une sanction</li>
                 </ol>
             </nav>
@@ -27,9 +29,8 @@
     </div>
 
     <!-- Sanction Update Form -->
-    <form [formGroup]="sanctionForm" (ngSubmit)="onSubmit()">
+    <form *ngIf="sanctionForm" [formGroup]="sanctionForm" (ngSubmit)="onSubmit()">
         <div class="row">
-            <!-- Left Column -->
             <div class="col-lg-8">
                 <div class="card mb-4">
                     <div class="card-body">
@@ -38,7 +39,6 @@
                         </h5>
 
                         <div class="row">
-                            <!-- Type -->
                             <div class="mb-3 col-md-6">
                                 <label class="form-label">Type de sanction</label>
                                 <select class="form-select" formControlName="type">
@@ -48,43 +48,47 @@
                                 </select>
                             </div>
 
-                            <!-- Date -->
                             <div class="mb-3 col-md-6">
                                 <label class="form-label">Date de la sanction</label>
-                                <input type="date" class="form-control" formControlName="date" />
+                                <input type="date" class="form-control" formControlName="request_Date" />
                             </div>
 
-                            <!-- Description -->
                             <div class="mb-3 col-md-12">
                                 <label class="form-label">Description</label>
                                 <textarea class="form-control" formControlName="description" rows="4"></textarea>
                             </div>
 
-                            <!-- Decision -->
                             <div class="mb-3 col-md-6">
-                                <label class="form-label">Décision</label>
-                                <select class="form-select" formControlName="decision">
-                                    <option value="Acceptée">Acceptée</option>
-                                    <option value="Rejetée">Rejetée</option>
-                                    <option value="En attente">En attente</option>
+                                <label class="form-label">Validation Niveau</label>
+                                <input type="text" class="form-control" formControlName="validationLevel" />
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label class="form-label">Statut</label>
+                                <select class="form-select" formControlName="validate">
+                                    <option [value]="true">Validée</option>
+                                    <option [value]="false">Non validée</option>
                                 </select>
                             </div>
 
-                            <!-- Status -->
                             <div class="mb-3 col-md-6">
-                                <label class="form-label">Statut</label>
-                                <select class="form-select" formControlName="status">
-                                    <option value="En cours">En cours</option>
-                                    <option value="Traité">Traité</option>
-                                    <option value="Archivé">Archivé</option>
+                                <label class="form-label">Annulée</label>
+                                <select class="form-select" formControlName="isCancelled">
+                                    <option [value]="true">Oui</option>
+                                    <option [value]="false">Non</option>
                                 </select>
                             </div>
+
+                            <input type="hidden" formControlName="faultId" />
+                            <input type="hidden" formControlName="employeeId" />
+                            <input type="hidden" formControlName="requesterId" />
+                            <input type="hidden" formControlName="lastValidatorId" />
+                            <input type="hidden" formControlName="attachments" />
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column: File Upload -->
             <div class="col-lg-4">
                 <div class="card h-100 d-flex justify-content-center align-items-center">
                     <div class="card-body w-100">
@@ -92,13 +96,11 @@
                         <file-pond [options]="pondOptions" (oninit)="pondInit()" (onaddfile)="onFileAdded($event)"
                             (onremovefile)="onFileRemoved($event)" class="w-100">
                         </file-pond>
-
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Submit Button -->
         <div class="text-center mt-4">
             <button type="submit" class="btn btn-primary px-5">Enregistrer les modifications</button>
         </div>

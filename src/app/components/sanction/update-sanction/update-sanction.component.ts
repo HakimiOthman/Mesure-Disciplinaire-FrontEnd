@@ -1,162 +1,137 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, MessageService } from 'primeng/api';
-import { EmployeeService } from 'src/app/services/employee.service';
-import { FilePondFile } from 'filepond';
 import { SanctionService } from 'src/app/services/sanction.service';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { FilePondOptions, FilePondInitialFile } from 'filepond';
-import { FilePondComponent } from 'ngx-filepond';
-import { generatePassword } from 'src/app/helpers/functions';
-import { AddUser } from 'src/app/models/add-user';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { AbstractControl, FormControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { FilePondInitialFile, FilePondOptions } from 'filepond';
 import { Employee } from 'src/app/models/employee';
+import { EmployeeService } from 'src/app/services/employee.service';
 import { UserService } from 'src/app/services/user.service';
 
 @Component({
-  selector: 'app-update-sanction',
+  selector: 'app-sanction-update',
   templateUrl: './update-sanction.component.html',
   styleUrls: ['./update-sanction.component.css'],
-  providers: [ConfirmationService, MessageService]
-
+  providers: [MessageService, ConfirmationService]
 })
 export class UpdateSanctionComponent implements OnInit {
-  files: FilePondInitialFile[] = [];
   sanctionForm!: FormGroup;
-  sanctionId!: number;
   selectedSanction: any;
-
   pondOptions = {
-    labelIdle: 'Glissez et déposez un fichier ou <span class="filepond--label-action"> Parcourir </span>',
-    acceptedFileTypes: ['application/pdf', 'image/*'],
-    allowMultiple: false,
-    server: {
-      url: 'https://your-api-endpoint',
-      process: '/upload',
-      revert: '/revert',
-    },
+    labelIdle: 'Glissez & déposez votre fichier ou <span class="filepond--label-action"> Parcourir </span>'
   };
-
+  uploadedFile: File | null = null;
+  
+  pondInit(): void {
+    console.log('FilePond has been initialized');
+  }
 
   constructor(
     private fb: FormBuilder,
-    private route: ActivatedRoute,
     private sanctionService: SanctionService,
-    private employeeService: EmployeeService,
+    private route: ActivatedRoute,
     private router: Router,
-    private confirmationService: ConfirmationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private confirmationService: ConfirmationService
   ) { }
 
   ngOnInit(): void {
-    this.sanctionId = Number(this.route.snapshot.paramMap.get('id'));
-
-    this.sanctionForm = this.fb.group({
-      type: ['', Validators.required],
-      date: ['', Validators.required],
-      description: ['', Validators.required],
-      decision: ['', Validators.required],
-      status: ['', Validators.required],
-      fileUrl: [''] // optional
-    });
-
-    this.loadSanction();
+    const sanctionId = this.route.snapshot.paramMap.get('id');
+    if (sanctionId) {
+      this.sanctionService.getSanctionRequestById(+sanctionId).subscribe({
+        next: (data) => {
+          this.selectedSanction = data;
+          console.log("the selected sanction === ", this.selectedSanction);
+          this.initForm();
+        },
+        error: (err) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Erreur',
+            detail: "Échec du chargement de la sanction."
+          });
+        }
+      });
+    }
   }
 
-  loadSanction() {
-    this.sanctionService.getSanctionRequestById(this.sanctionId).subscribe({
-      next: (data) => {
-        console.log('Sanction data loaded:', data);  // <-- Add this line to check data
-        this.selectedSanction = data;
-        this.sanctionForm.patchValue({
-          type: data.type,
-          date: data.request_Date ?.toString().slice(0, 10),
-          description: data.description,
-          decision: data.decision,
-          status: data.status,
-          fileUrl: data.fileUrl || '',
-          employeeId: data.employee?.id || data.employee || '',
-          requesterId: data.requester?.id || data.requester || '',
-        });
-      },
-      error: (err) => {
-        console.error('Error loading sanction:', err);
+  initForm(): void {
+    this.sanctionForm = this.fb.group({
+      description: [this.selectedSanction?.description || '', Validators.required],
+      request_Date: [this.selectedSanction?.request_Date?.substring(0, 10) || '', Validators.required],
+      type: [this.selectedSanction?.type || '', Validators.required],
+      validationLevel: [this.selectedSanction?.validationLevel || '0/1'],
+      validate: [this.selectedSanction?.validate || false],
+      isCancelled: [this.selectedSanction?.isCancelled || false],
+      // Include all the hidden fields that your backend expects
+      faultId: [this.selectedSanction?.faultId || null],
+      employeeId: [this.selectedSanction?.employeeId || null],
+      requesterId: [this.selectedSanction?.requesterId || null],
+      lastValidatorId: [this.selectedSanction?.lastValidatorId || null],
+      attachments: [this.selectedSanction?.attachments || null]
+    });
+  }
+
+  onFileAdded(event: any): void {
+    this.uploadedFile = event.file?.file;
+    console.log('File added:', this.uploadedFile);
+  }
+
+  onFileRemoved(event: any): void {
+    this.uploadedFile = null;
+    console.log('File removed');
+  }
+
+  confirmUpdate(event: Event): void {
+    this.confirmationService.confirm({
+      target: event.target as EventTarget,
+      message: 'Êtes-vous sûr de vouloir modifier cette sanction ?',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.onSubmit();
       }
     });
   }
 
-
-
-
-
-  nativeFiles: File[] = [];
-
-  onFileAdded(event: any) {
-    this.nativeFiles.push(event.file.file); // event.file is FilePondFile, event.file.file is native File
-  }
-
-  onFileRemoved(event: any) {
-    const removedFile = event.file.file;
-    this.nativeFiles = this.nativeFiles.filter(f => f !== removedFile);
-  }
-
-
-
-
-  onSubmit() {
-    if (this.sanctionForm.invalid) {
+  onSubmit(): void {
+    if (this.sanctionForm.invalid || !this.selectedSanction?.id) {
       this.messageService.add({
-        severity: 'error',
-        summary: 'Erreur',
-        detail: 'Veuillez remplir tous les champs requis.'
+        severity: 'warn',
+        summary: 'Formulaire invalide',
+        detail: 'Veuillez remplir tous les champs obligatoires.'
       });
       return;
     }
 
+    // Prepare the updated sanction object
     const updatedSanction = {
-      ...this.selectedSanction,
-      ...this.sanctionForm.value
+      id: this.selectedSanction.id,
+      ...this.sanctionForm.value,
+      // Include the uploaded file if available
+      file: this.uploadedFile
     };
 
-    // Use the native files you tracked on add/remove
-    const nativeFiles: File[] = this.nativeFiles;
+    console.log('Submitting updated sanction:', updatedSanction);
 
-    this.sanctionService.updateSanction(this.sanctionId, updatedSanction, nativeFiles).subscribe({
-      next: () => {
+    this.sanctionService.updateSanction(updatedSanction.id, updatedSanction).subscribe({
+      next: (response) => {
+        console.log('Update successful:', response);
         this.messageService.add({
           severity: 'success',
           summary: 'Succès',
           detail: 'Sanction mise à jour avec succès.'
         });
-        this.router.navigate(['/dashboard/sanctions/list']);
+        setTimeout(() => this.router.navigate(['/dashboard/sanction-management']), 1500);
       },
-      error: (err) => {
-        console.error('Update error:', err);
+      error: (error) => {
+        console.error('Update failed:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Erreur',
-          detail: 'Échec de la mise à jour de la sanction.'
+          detail: 'La mise à jour a échoué.'
         });
       }
     });
-  }
-
-  confirmUpdate(event: Event) {
-    this.confirmationService.confirm({
-      target: event.target as EventTarget,
-      message: 'Êtes-vous sûr de vouloir enregistrer les modifications ?',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.onSubmit();
-      },
-      reject: () => {
-        // Optionally handle rejection here (do nothing or show a message)
-      }
-    });
-  }
-
-
-  pondInit() {
-    console.log('FilePond initialized');
   }
 }
