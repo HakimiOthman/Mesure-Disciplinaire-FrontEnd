@@ -65,7 +65,8 @@ export class AuthService {
     var bu = "";
     if (token) {
       const decodedToken = jwtDecode(token) as { [key: string]: any };
-      bu = decodedToken["BU"] as string;
+      bu = decodedToken["Business_Unit"] as string;
+      console.log("BU==",bu);
     }
     return bu;
   }

@@ -35,7 +35,7 @@ export class SanctionService {
   private wtspUrl = 'http://localhost:3000/';
 
   constructor(private http: HttpClient) { }
-
+  
   getFaults() {
     return this.http.get<any[]>(this.url + 'faults');
   }
@@ -172,6 +172,7 @@ export class SanctionService {
   deleteSanction(id: number) {
     return this.http.delete(`${this.url}api/SanctionRequests/${id}`);
   }
+
 
   respondRequest(body: any) {
     return this.http.post(this.url + 'RequestStatuses', body);

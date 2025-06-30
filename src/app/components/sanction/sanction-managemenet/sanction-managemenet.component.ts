@@ -37,7 +37,9 @@ export class SanctionManagemenetComponent implements OnInit {
   }
   getAllSanctionRequests(): void {
     const userRole = this.authService.getUserRole();
+    console.log("Role ======",userRole);
     const userBU = this.authService.getUserBU();
+    console.log("BU ======",userBU);
     this.sanctionService.getSanctionRequestsBasedOnRole(userRole, userBU).subscribe(
       (sanctionRequests: any[]) => {
         this.sanctionRequests = sanctionRequests;

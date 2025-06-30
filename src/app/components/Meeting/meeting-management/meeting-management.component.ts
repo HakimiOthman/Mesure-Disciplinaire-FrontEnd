@@ -61,7 +61,7 @@ export class MeetingManagementComponent {
   datetimeMeeting: Date | undefined;
   activeIndex: number = 0;
   isProcessed?: boolean ;
-  @ViewChild(HrSanctionComponent) hrSanctionComponent?: HrSanctionComponent;
+  // @ViewChild(HrSanctionComponent) hrSanctionComponent?: HrSanctionComponent;
   @ViewChild('modalContent', { static: true }) modalContent?: TemplateRef<any>;
   view: CalendarView = CalendarView.Month;
   currentSanctionRequest : any = undefined; 
