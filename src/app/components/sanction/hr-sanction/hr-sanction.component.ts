@@ -48,15 +48,15 @@ export class HrSanctionComponent {
     this.activeIndex = 0;
   }
 
-  async show(id: number, userId: string, isValidated: boolean | null) {
-    console.log("HrSanctionComponent: show called with id:", id, "userId:", userId, "isValidated:", isValidated);
+  async show(id: number, employeeId: string, isValidated: boolean | null) {
+    console.log("HrSanctionComponent: show called with id:", id, "employeeId:", employeeId, "isValidated:", isValidated);
     this.isProcessed = isValidated == null ? false : true;
     this.activeIndex = 0;
     this.router.navigate(['dashboard/recieved-requests/' + this.items[this.activeIndex].routerLink]);
     this.visible = true;
     this.globalDataService.initilazeData({
       sanctionId: id,
-      userId: userId,
+      employeeId: employeeId,
       decision: null
     })
     this.santion = id;

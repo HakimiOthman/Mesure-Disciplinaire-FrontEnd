@@ -35,7 +35,7 @@ export class SanctionService {
   private wtspUrl = 'http://localhost:3000/';
 
   constructor(private http: HttpClient) { }
-  
+
   getFaults() {
     return this.http.get<any[]>(this.url + 'faults');
   }
@@ -80,6 +80,9 @@ export class SanctionService {
       return null;
     }
   }
+  getSanctionsByEmployeeId(employeeId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.url}api/SanctionRequests/employee/${employeeId}`);
+  }
 
   getPreparedRequests(): Observable<any[]> {
     return this.http.get<any[]>(this.url + 'GetPreparedRequests');
@@ -99,6 +102,24 @@ export class SanctionService {
       throw new Error('Unauthorized access');
     }
   }
+  addDecision(decision: any): Observable<any> {
+    console.log("Decision Service ====", decision)
+    const formData = new FormData();
+    formData.append('SanctionId', decision.SanctionId);
+    formData.append('EmployeeNewStatus', decision.EmployeeNewStatus); // <=== must match C# exactly
+    formData.append('Decision_Date', decision.Decision_Date);
+    formData.append('MeetingId', decision.MeetingId);
+    // formData.append('send', 'true'); // or 'false'
+    // if (file) {
+    //   formData.append('file', file);
+    // }
+
+    return this.http.post(this.url + 'api/SanctionRequests/add-decision', decision);
+  }
+  updateMeeeting(meetingId: number, decisionId: number) {
+    return this.http.put(this.url + `api/SanctionRequests/updateMeeting/${meetingId}/decision/${decisionId}`, {});
+  }
+
 
   addSanctionRequest(sanction: any, files: File[], isNewFault: boolean) {
     const formData = new FormData();
@@ -203,20 +224,20 @@ export class SanctionService {
     return this.http.put(`${this.url}api/SanctionRequests/${payload.sanctionId}/validate-ep`, payload);
   }
 
-  // Méthode addDecision existante de l'utilisateur
-  addDecision(decision: any, send: boolean, file?: File): Observable<any> {
-    const formData = new FormData();
-    console.log('decision', decision);
-    formData.append('SanctionId', decision.SanctionId);
-    formData.append('EmployeeNewStatus', decision.EmployeeNewStatus);
-    formData.append('Decision_Date', new Date().toISOString());
-    if (file)
-      formData.append('file', file);
-    formData.append('send', send.toString());
-    const apiUrl = `${this.url}postDecision`;
-    console.log('formData addDecision : ', formData);
-    return this.http.post<any>(apiUrl, formData);
-  }
+  // // Méthode addDecision existante de l'utilisateur
+  // addDecision(decision: any, send: boolean, file?: File): Observable<any> {
+  //   const formData = new FormData();
+  //   console.log('decision', decision);
+  //   formData.append('SanctionId', decision.SanctionId);
+  //   formData.append('EmployeeNewStatus', decision.EmployeeNewStatus);
+  //   formData.append('Decision_Date', new Date().toISOString());
+  //   if (file)
+  //     formData.append('file', file);
+  //   formData.append('send', send.toString());
+  //   const apiUrl = `${this.url}postDecision`;
+  //   console.log('formData addDecision : ', formData);
+  //   return this.http.post<any>(apiUrl, formData);
+  // }
 
   refuseRequest(id: number): Observable<any> {
     const url = `${this.url}refuseRequest?id=${id}`;
@@ -303,6 +324,9 @@ export class SanctionService {
         }),
         catchError(this.handleMeetingError)
       );
+  }
+  sendDecisionByEmail(): Observable<any> {
+    return this.http.post(this.url + 'api/SanctionRequests/sendEmail', {}); // Adjust URL and payload
   }
 
   getMeetings() {

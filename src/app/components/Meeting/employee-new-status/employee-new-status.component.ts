@@ -15,10 +15,10 @@ import { SanctionService } from 'src/app/services/sanction.service';
 export class EmployeeNewStatusComponent {
   steps: any[];
   sanctions?: any[];
-  employee? : any;
+  employee?: any;
   selectedEntry: any;
   baseUrl = 'https://localhost:7155/';
-  schedualVisible: boolean = false; 
+  schedualVisible: boolean = false;
   dates?: Date[] = []; // map period
   period: number | null = null;
   date?: Date; // licenciement date
@@ -27,8 +27,8 @@ export class EmployeeNewStatusComponent {
   dateValidationError: boolean = false;
   constructor(private route: ActivatedRoute, private sanctionService: SanctionService, private employeeService: EmployeeService, private globalDataService: GlobalDataService, private messageService: MessageService) {
     this.steps = [
-        { label: 'map',status: 'Mise à pieds', icon: 'ti ti-writing' },
-        { label: 'licenciement',status: 'Licenciement', icon: 'ti ti-door-exit' },
+      { label: 'map', status: 'Mise à pieds', icon: 'ti ti-writing' },
+      { label: 'licenciement', status: 'Licenciement', icon: 'ti ti-door-exit' },
     ];
   }
   ngOnInit() {
@@ -41,7 +41,7 @@ export class EmployeeNewStatusComponent {
           this.sanctions = sanctions;
         });
       }
-    });  
+    });
   }
 
   getEmployee(userId: string): Observable<any> {
@@ -52,17 +52,17 @@ export class EmployeeNewStatusComponent {
   }
 
   selectEntry(entry: any) {
-    console.log("is : " +  entry.status.toLowerCase() + " existes ? " + this.isStatusExistes(entry.label));
-    
-    if(! this.isStatusExistes(entry.label)){
+    console.log("is : " + entry.status.toLowerCase() + " existes ? " + this.isStatusExistes(entry.label));
+
+    if (!this.isStatusExistes(entry.label)) {
       this.getFault(entry.label);
       this.selectedEntry = entry;
     }
-    if(entry.label == 'map'){
+    if (entry.label == 'map') {
       this.title = 'jours de mise à pieds';
       this.label = 'map';
       this.schedualVisible = true;
-    }else{
+    } else {
       this.title = 'Date de licenciement';
       this.label = 'licenciement';
       this.schedualVisible = true;
@@ -72,21 +72,21 @@ export class EmployeeNewStatusComponent {
 
   }
 
-  isStatusExistes(status: string){
-    if(this.sanctions) 
+  isStatusExistes(status: string) {
+    if (this.sanctions)
       return this.sanctions?.filter(s => s.employeeNewStatus == status).length > 0;
     return false;
   }
 
-  getFault(sanction: string){
+  getFault(sanction: string) {
     const san = this.sanctions?.find(s => s.employeeNewStatus == sanction);
-    if( san )
+    if (san)
       return san.sanction.fault.title
 
-    return null; 
+    return null;
   }
 
-  getDate( sanction : string) {
+  getDate(sanction: string) {
     const san = this.sanctions?.find(s => s.employeeNewStatus == sanction);
     if (san) {
       const date = new Date(san.decision_Date);
@@ -95,49 +95,54 @@ export class EmployeeNewStatusComponent {
     return null;
   }
 
-  getYearsOfService(hiring_Date : Date){
+  getYearsOfService(hiring_Date: Date) {
     const hr = new Date(hiring_Date);
     const currentDate = new Date();
     let yearsDifference = currentDate.getFullYear() - hr.getFullYear();
     if (
       currentDate.getMonth() < hr.getMonth() ||
       (currentDate.getMonth() === hr.getMonth() && currentDate.getDate() < hr.getDate())
-  ) {
+    ) {
       yearsDifference--;
-  }
-  //console.log("yearsDifference", yearsDifference);
+    }
+    //console.log("yearsDifference", yearsDifference);
     return yearsDifference;
   }
 
-  ValidMap(){
-    if( this.label == 'map' ){
-    
+  ValidMap() {
+    if (this.label == 'map') {
+
       if (this.dates?.length === 2 && this.period !== null) {
         this.globalDataService.setMapPeriod({
-          period : this.period, 
-          startDate: this.dates[0], 
-          endDate : this.dates[1] } );
+          period: this.period,
+          startDate: this.dates[0],
+          endDate: this.dates[1]
+        });
+        this.schedualVisible = false;
+
         console.log('Map Period Saved:', this.globalDataService.mapPeriod);
       } else {
         console.error('Please select two dates before saving.');
       }
-    }else {
+    } else {
       if (this.date) {
         this.globalDataService.updatePvDate(this.date);
         console.log('Licenciement Date Saved:', this.date);
+        this.schedualVisible = false;
+
       } else {
         console.error('Please select a date before saving.');
       }
-    } 
+    }
   }
 
   // Map period manipulation 
   onDateSelect(event: any) {
     // Limit selection to two dates
-    if(this.dates)
-    if (this.dates.length > 2) {
-      this.dates = this.dates?.slice(0, 2);
-    }
+    if (this.dates)
+      if (this.dates.length > 2) {
+        this.dates = this.dates?.slice(0, 2);
+      }
 
     // Validate the date difference
     if (this.dates?.length === 2) {

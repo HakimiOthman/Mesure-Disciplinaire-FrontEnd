@@ -39,6 +39,7 @@
     "filepond-plugin-image-transform": "^3.8.7",
     "flatpickr": "^4.6.13",
     "html2canvas": "^1.4.1",
+    "html2pdf.js": "^0.10.3",
     "jquery": "^3.7.1",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
