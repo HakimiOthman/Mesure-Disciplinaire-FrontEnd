@@ -1,217 +1,332 @@
 <div class="card mt-3">
-    <div class="card-body">
-        <div class=" align-items-center ">
-            <div class="d-flex justify-content-center" *ngIf="!sanction">
-                <p-progressSpinner ariaLabel="loading" />
+  <div class="card-body">
+    <div class="align-items-center">
+      <!-- Loading State -->
+      <div class="d-flex justify-content-center" *ngIf="isLoading()">
+        <p-progressSpinner ariaLabel="loading" />
+      </div>
+
+      <!-- Main Content -->
+      <div class='row mt-3' *ngIf="sanction && !isLoading()">
+        <!-- Left Column - Sanction Details -->
+        <div class="col-lg-4">
+          <!-- Header Information -->
+          <div class="sanction-header mb-4">
+            <p class="font-weight-light text-muted">
+              Envoyé le {{ sanction.request_Date | date:'dd/MM/yyyy' }} à {{ sanction.request_Date | date:'HH:mm' }}
+            </p>
+            <h3 class="fw-bolder lh-sm mb-4">{{ sanction.fault?.title || 'Titre non disponible' }}</h3>
+          </div>
+
+          <!-- Statistics Progress Bar -->
+          <div class="sanctions-stats mb-4" *ngIf="employeeSanctions.length > 0">
+            <div class="progress me-3" style="height: 7px;">
+              <div class="progress-bar" 
+                   role="progressbar"
+                   [style.width.%]="getSanctionStats(employeeSanctions).validated / employeeSanctions.length * 100"
+                   style="background-color: #28b463 !important" 
+                   [attr.aria-valuenow]="getSanctionStats(employeeSanctions).validated"
+                   aria-valuemin="0" 
+                   aria-valuemax="100">
+              </div>
+              <div class="progress-bar" 
+                   role="progressbar"
+                   [style.width.%]="getSanctionStats(employeeSanctions).cancelled / employeeSanctions.length * 100"
+                   style="background-color: #f44336 !important" 
+                   [attr.aria-valuenow]="getSanctionStats(employeeSanctions).cancelled"
+                   aria-valuemin="0" 
+                   aria-valuemax="100">
+              </div>
+              <div class="progress-bar" 
+                   role="progressbar"
+                   [style.width.%]="getSanctionStats(employeeSanctions).pending / employeeSanctions.length * 100"
+                   style="background-color: #FFC107 !important" 
+                   [attr.aria-valuenow]="getSanctionStats(employeeSanctions).pending"
+                   aria-valuemin="0" 
+                   aria-valuemax="100">
+              </div>
             </div>
-            <div class='row mt-3' *ngIf="sanction">
-                <div class="col-lg-4">
-                    <p class="font-weight-light"> Envoyé le {{ sanction.request_Date | date:'dd/MM/yyyy'}} à {{
-                        sanction.request_Date | date:'HH:mm'}}</p>
-                    <h3 class="fw-bolder lh-sm mb-5x">{{ sanction.fault.title }}</h3>
-                    <div *ngFor="let sanction of employeeSanctions">
-                        <div class="progress me-3" style="height: 7px;">
-                            <div class="progress-bar" role="progressbar"
-                                [style.width.%]="getSanctionStats(employeeSanctions).validated / employeeSanctions.length * 100"
-                                style="background-color:#28b463 !important" aria-valuemin="0" aria-valuemax="100"></div>
-                            <div class="progress-bar" role="progressbar"
-                                [style.width.%]="getSanctionStats(employeeSanctions).cancelled / employeeSanctions.length * 100"
-                                style="background-color:#f44336 !important" aria-valuemin="0" aria-valuemax="100"></div>
-                            <div class="progress-bar" role="progressbar"
-                                [style.width.%]="getSanctionStats(employeeSanctions).pending / employeeSanctions.length * 100"
-                                style="background-color:#FFC107 !important" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
 
-                        <div class="d-flex mt-2">
-                            <div class="me-4 d-flex">
-                                <i class="me-2 align-self-center rounded-circle"
-                                    style="width: 10px; height: 10px; background-color: #28b463;"></i>
-                                Validé ({{ getSanctionStats(employeeSanctions).validated }})
-                            </div>
-                            <div class="me-4 d-flex">
-                                <i class="me-2 align-self-center rounded-circle"
-                                    style="width: 10px; height: 10px; background-color: #f44336;"></i>
-                                Refusé ({{ getSanctionStats(employeeSanctions).cancelled }})
-                            </div>
-                            <div class="me-4 d-flex">
-                                <i class="me-2 align-self-center rounded-circle"
-                                    style="width: 10px; height: 10px; background-color: #FFC107;"></i>
-                                En attente ({{ getSanctionStats(employeeSanctions).pending }})
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="mt-5 mb-sm-0">
-                        <h3 class="fw-bolder lh-sm mb-5x">Description</h3>
-                        <p class="fw-normal text-dark"> {{ sanction.description }} </p>
-                    </div>
-                    <div class="mt-5 mb-sm-0">
-                        <h3 class="fw-bolder lh-sm mb-5x">Fautif</h3>
-                        <div class="card">
-                            <div class="row no-gutters">
-                                <div class="col-md-4">
-                                    <img *ngIf="sanction.employee.photo" [src]="baseUrl + sanction.employee.photo "
-                                        class="card-img" alt="...">
-                                    <img *ngIf="!sanction.employee.photo" [src]="baseUrl + 'Profiles/user-1.jpg'"
-                                        class="card-img" alt="...">
-                                </div>
-                                <div class="col-md-8">
-                                    <div class="card-body">
-                                        <h5 class="card-title">{{ sanction.employee.last_Name + " " +
-                                            sanction.employee.first_Name }}</h5>
-                                        <p class="card-text">{{sanction.employee.position}}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-                <div class="col-lg-8 overflow-auto" style=" height: 100vh !important;">
-                    <div>
-                        <h3 class="fw-bolder lh-sm mb-5x">Demandeur </h3>
-                        <div class="d-flex align-items-center mb-2">
-                            <!-- Avatar -->
-                            <div class="avatar avatar-story me-2">
-                                <a href="#!">
-                                    <img *ngIf="!sanction.requester.photo" class="avatar-img rounded-circle ms-4"
-                                        [src]="baseUrl + 'Profiles/user-1.jpg'" alt="">
-                                    <img *ngIf="sanction.requester.photo" class="avatar-img rounded-circle ms-4"
-                                        [src]="baseUrl + sanction.requester.photo" alt="">
-                                </a>
-                            </div>
-                            <!-- Info -->
-                            <div>
-                                <div class="nav nav-divider d-flex ">
-                                    <a href="#!">
-                                        <h6 class="nav-item card-title mb-0 me-3 text-dark"> {{
-                                            sanction.requester.last_Name + " " + sanction.requester.first_Name }} </h6>
-                                    </a>
-                                </div>
-                                <p class="mb-0 small">{{sanction.requester.position}}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-5">
-                        <h3 class="fw-bolder lh-sm mb-5x mb-4">Historique</h3>
-                        <div class="d-flex justify-content-center" *ngIf="!employeeSanctions">
-                            <p-progressSpinner ariaLabel="loading" />
-                        </div>
-                        <p-timeline [value]="allStatuses" align="alternate" *ngIf="allStatuses.length > 0">
-                            <ng-template pTemplate="marker" let-status>
-                                <span
-                                    class="d-flex justify-content-center w-2rem h-2rem text-white border-circle z-1 shadow-1"
-                                    [style]="{
-        'background-color': getMarkerInfo(status.status).color,
-        'width': '2rem',
-        'height': '2rem',
-        'border-radius': '50%',
-        'box-shadow': '0 3px 5px #00000005, 0 0 2px #0000000d, 0 1px 4px #00000014'
-      }">
-                                    <i [class]="getMarkerInfo(status.status).icon" class="align-self-center"
-                                        style="font-size: 22px;"></i>
-                                </span>
-                            </ng-template>
-
-                            <ng-template pTemplate="content" let-status>
-                                <div class="card">
-                                    <div class="card-header border-0 pb-0 d-flex justify-content-between">
-                                        <div class="d-flex align-items-center justify-content-between">
-                                            <div class="d-flex align-items-center mb-2">
-                                                <div class="avatar avatar-story me-2">
-                                                    <a href="#!">
-                                                        <img *ngIf="!status.validator?.photo"
-                                                            class="avatar-img rounded-circle ms-4"
-                                                            [src]="baseUrl + 'Profiles/user-1.jpg'" alt="">
-                                                        <img *ngIf="status.validator?.photo"
-                                                            class="avatar-img rounded-circle ms-4"
-                                                            [src]="baseUrl + status.validator.photo" alt="">
-                                                    </a>
-                                                </div>
-                                                <div>
-                                                    <div class="nav nav-divider d-flex">
-                                                        <h6 class="nav-item card-title mb-0 me-3">
-                                                            <a href="#!">
-                                                                {{ status.validator?.last_Name + " " +
-                                                                status.validator?.first_Name }}
-                                                            </a>
-                                                        </h6>
-                                                        <span class="nav-item small align-self-end">{{ status.date
-                                                            }}</span>
-                                                    </div>
-                                                    <p class="mb-0 small" style="float: left;">
-                                                        {{ status.validator?.position }}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div *ngIf="status.note" class="card-body">
-                                        <p style="float: left;">{{ status.note }}</p>
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </p-timeline>
-
-                        <div *ngIf="sanction.statuses.length == 0" class="d-flex justify-content-center"
-                            style="height: 30vh;">
-                            <h4 class="text-muted fw-semibold mt-5">Aucune Historique</h4>
-                        </div>
-
-                    </div>
-                    <!--Attachements   -->
-                    <div>
-                        <h3 class="fw-bolder lh-sm mb-5x">Pieces Jointes</h3>
-                        <div class="d-flex justify-content-center" *ngIf="!attachments">
-                            <p-progressSpinner ariaLabel="loading" />
-                        </div>
-                        <div *ngIf="attachments">
-                            <p-carousel *ngIf="attachments.length > 0" [value]="attachments" [numVisible]="1"
-                                [numScroll]="1" orientation="horizental" verticalViewPortHeight="360px">
-                                <ng-template let-att pTemplate="item" class="h-100">
-                                    <div class="border-1 surface-border border-round m-2 p-3 h-100"
-                                        style="height: 75vh !important;">
-                                        <div class="mb-3 h-100">
-                                            <div class="d-flex justify-content-center h-100">
-                                                <div *ngIf="att.type === 'img'"
-                                                    class="d-flex justify-content-center w-100 h-100">
-                                                    <img [src]="'https://localhost:7155/'+att.path" [alt]="att"
-                                                        class="w-full border-round" style="width: 350px;" />
-                                                </div>
-                                                <div *ngIf="att.type === 'video'"
-                                                    class="d-flex justify-content-center w-100 h-100">
-                                                    <video controls [src]="'https://localhost:7155/'+att.path">
-                                                    </video>
-                                                </div>
-
-                                                <div *ngIf="att.type === 'pdf'" class="w-100 h-100">
-                                                    <ngx-extended-pdf-viewer [src]="'https://localhost:7155/'+att.path">
-                                                    </ngx-extended-pdf-viewer>
-                                                </div>
-                                                <div *ngIf="att.type === 'other'"
-                                                    class="d-flex justify-content-center w-100 h-100 align-items-center"
-                                                    style="height: 100% !important;">
-                                                    <h4 class="text-muted fw-semibold mt-5">Ce type de fichier est non
-                                                        supotré </h4>
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-                                </ng-template>
-                            </p-carousel>
-                            <div *ngIf="attachments.length == 0" class="d-flex justify-content-center"
-                                style="height: 30vh;">
-                                <h4 class="text-muted fw-semibold mt-5">Aucune piece jointe</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <!-- Legend -->
+            <div class="d-flex mt-2 flex-wrap gap-3">
+              <div class="d-flex align-items-center">
+                <i class="me-2 rounded-circle" 
+                   style="width: 10px; height: 10px; background-color: #28b463; display: inline-block;"></i>
+                <span class="small">Validé ({{ getSanctionStats(employeeSanctions).validated }})</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="me-2 rounded-circle" 
+                   style="width: 10px; height: 10px; background-color: #f44336; display: inline-block;"></i>
+                <span class="small">Refusé ({{ getSanctionStats(employeeSanctions).cancelled }})</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="me-2 rounded-circle" 
+                   style="width: 10px; height: 10px; background-color: #FFC107; display: inline-block;"></i>
+                <span class="small">En attente ({{ getSanctionStats(employeeSanctions).pending }})</span>
+              </div>
             </div>
+          </div>
+
+          <!-- Description Section -->
+          <div class="description-section mb-4">
+            <h4 class="fw-bolder lh-sm mb-3">Description</h4>
+            <p class="fw-normal text-dark">{{ sanction.description || 'Aucune description disponible' }}</p>
+          </div>
+
+          <!-- Employee Information -->
+          <div class="employee-section mb-4">
+            <h4 class="fw-bolder lh-sm mb-3">Fautif</h4>
+            <div class="card" *ngIf="sanction.employee">
+              <div class="row no-gutters">
+                <div class="col-md-4">
+                  <img [src]="sanction.employee.photo ? getFullImageUrl(sanction.employee.photo) : getDefaultProfileImage()" 
+                       class="card-img rounded-start" 
+                       [alt]="sanction.employee.last_Name + ' ' + sanction.employee.first_Name"
+                       style="height: 100px; object-fit: cover;">
+                </div>
+                <div class="col-md-8">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      {{ sanction.employee.last_Name }} {{ sanction.employee.first_Name }}
+                    </h5>
+                    <p class="card-text text-muted">{{ sanction.employee.position || 'Position non spécifiée' }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <!-- Right Column - History and Attachments -->
+        <div class="col-lg-8">
+          <div class="right-column-content" style="max-height: 100vh; overflow-y: auto;">
+            
+            <!-- Requester Information -->
+            <div class="requester-section mb-4">
+              <h4 class="fw-bolder lh-sm mb-3">Demandeur</h4>
+              <div class="d-flex align-items-center" *ngIf="sanction.requester">
+                <div class="avatar avatar-story me-3">
+                  <img [src]="sanction.requester.photo ? getFullImageUrl(sanction.requester.photo) : getDefaultProfileImage()" 
+                       class="avatar-img rounded-circle" 
+                       style="width: 50px; height: 50px; object-fit: cover;"
+                       [alt]="sanction.requester.last_Name + ' ' + sanction.requester.first_Name">
+                </div>
+                <div>
+                  <h6 class="mb-0 fw-bold">
+                    {{ sanction.requester.last_Name }} {{ sanction.requester.first_Name }}
+                  </h6>
+                  <p class="mb-0 small text-muted">{{ sanction.requester.position || 'Position non spécifiée' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Timeline -->
+            <div class="history-section mb-4">
+              <h4 class="fw-bolder lh-sm mb-3">Historique</h4>
+              
+              <div class="d-flex justify-content-center" *ngIf="isLoadingEmployeeSanctions">
+                <p-progressSpinner ariaLabel="loading" />
+              </div>
+
+              <p-timeline [value]="allStatuses" 
+                         align="alternate" 
+                         *ngIf="hasStatuses() && !isLoadingEmployeeSanctions">
+                <ng-template pTemplate="marker" let-status>
+                  <span class="d-flex justify-content-center align-items-center text-white border-circle z-1 shadow-sm"
+                        [style.background-color]="getMarkerInfo(status.status).color"
+                        [style.width]="'2rem'"
+                        [style.height]="'2rem'"
+                        [style.border-radius]="'50%'">
+                    <i [class]="getMarkerInfo(status.status).icon" 
+                       class="align-self-center"
+                       style="font-size: 16px;"></i>
+                  </span>
+                </ng-template>
+
+                <ng-template pTemplate="content" let-status>
+                  <div class="card shadow-sm">
+                    <div class="card-header border-0 pb-0">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center" *ngIf="status.validator">
+                          <div class="avatar avatar-story me-3">
+                            <img [src]="status.validator.photo ? getFullImageUrl(status.validator.photo) : getDefaultProfileImage()" 
+                                 class="avatar-img rounded-circle"
+                                 style="width: 40px; height: 40px; object-fit: cover;"
+                                 [alt]="status.validator.last_Name + ' ' + status.validator.first_Name">
+                          </div>
+                          <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-semibold">
+                              {{ status.validator.last_Name }} {{ status.validator.first_Name }}
+                            </h6>
+                            <p class="mb-0 small text-muted">{{ status.validator.position || 'Position non spécifiée' }}</p>
+                          </div>
+                        </div>
+                        <div class="text-end">
+                          <span class="small text-muted">{{ status.date | date:'dd/MM/yyyy HH:mm' }}</span>
+                          <div class="mt-1">
+                            <span class="badge" 
+                                  [class.bg-success]="status.status === true"
+                                  [class.bg-danger]="status.status === false"
+                                  [class.bg-warning]="status.status === null">
+                              {{ status.status === true ? 'Validé' : (status.status === false ? 'Refusé' : 'En attente') }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card-body pt-2">
+                      <h6 class="fw-semibold mb-2">{{ status.sanctionTitle }}</h6>
+                      <p class="mb-0 text-muted" *ngIf="status.description">{{ status.description }}</p>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-timeline>
+
+              <div class="d-flex justify-content-center py-5" 
+                   *ngIf="!hasStatuses() && !isLoadingEmployeeSanctions">
+                <div class="text-center">
+                  <i class="ti ti-list-check display-4 text-muted mb-3"></i>
+                  <h5 class="text-muted fw-semibold">Aucune sanction trouvée</h5>
+                  <p class="text-muted">Aucune sanction n'a été trouvée pour cet employé.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Attachments Section -->
+            <div class="attachments-section">
+              <h4 class="fw-bolder lh-sm mb-3">Pièces jointes</h4>
+              
+              <div class="d-flex justify-content-center" *ngIf="!attachments && isLoading()">
+                <p-progressSpinner ariaLabel="loading" />
+              </div>
+
+              <div *ngIf="attachments && !isLoading()">
+                <p-carousel [value]="attachments" 
+                           [numVisible]="1"
+                           [numScroll]="1" 
+                           orientation="horizontal"
+                           *ngIf="hasAttachments()">
+                  <ng-template let-attachment pTemplate="item">
+                    <div class="border-1 surface-border border-round m-2 p-3 attachment-container">
+                      <div class="attachment-content d-flex justify-content-center align-items-center">
+                        
+                        <!-- Image Display -->
+                        <div *ngIf="attachment.type === 'img'" class="w-100 h-100 d-flex justify-content-center">
+                          <img [src]="getFullImageUrl(attachment.path)" 
+                               [alt]="'Attachment ' + attachment.path"
+                               class="img-fluid border-round shadow-sm"
+                               style="max-width: 100%; max-height: 60vh; object-fit: contain;">
+                        </div>
+
+                        <!-- Video Display -->
+                        <div *ngIf="attachment.type === 'video'" class="w-100 h-100 d-flex justify-content-center">
+                          <video controls 
+                                 [src]="getFullImageUrl(attachment.path)"
+                                 class="border-round shadow-sm"
+                                 style="max-width: 100%; max-height: 60vh;">
+                            Votre navigateur ne supporte pas la lecture vidéo.
+                          </video>
+                        </div>
+
+                        <!-- PDF Display -->
+                        <div *ngIf="attachment.type === 'pdf'" class="w-100 h-100">
+                          <ngx-extended-pdf-viewer [src]="getFullImageUrl(attachment.path)"
+                                                   [height]="'60vh'">
+                          </ngx-extended-pdf-viewer>
+                        </div>
+
+                        <!-- Document Types -->
+                        <div *ngIf="attachment.type === 'doc' || attachment.type === 'xls'" 
+                             class="w-100 h-100 d-flex flex-column justify-content-center align-items-center text-center">
+                          <i class="ti ti-file-text display-1 text-muted mb-3" 
+                             [class.ti-file-spreadsheet]="attachment.type === 'xls'"></i>
+                          <h5 class="text-muted fw-semibold">Document {{ attachment.type.toUpperCase() }}</h5>
+                          <p class="text-muted">{{ attachment.path | slice:-20 }}</p>
+                          <a [href]="getFullImageUrl(attachment.path)" 
+                             target="_blank" 
+                             class="btn btn-outline-primary btn-sm">
+                            <i class="ti ti-download me-2"></i>Télécharger
+                          </a>
+                        </div>
+
+                        <!-- Unsupported Files -->
+                        <div *ngIf="attachment.type === 'other'" 
+                             class="w-100 h-100 d-flex flex-column justify-content-center align-items-center text-center">
+                          <i class="ti ti-file-unknown display-1 text-muted mb-3"></i>
+                          <h5 class="text-muted fw-semibold">Type de fichier non supporté</h5>
+                          <p class="text-muted">{{ attachment.path | slice:-20 }}</p>
+                          <a [href]="getFullImageUrl(attachment.path)" 
+                             target="_blank" 
+                             class="btn btn-outline-secondary btn-sm">
+                            <i class="ti ti-download me-2"></i>Télécharger
+                          </a>
+                        </div>
+
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-carousel>
+
+                <div class="d-flex justify-content-center py-5" *ngIf="!hasAttachments()">
+                  <div class="text-center">
+                    <i class="ti ti-paperclip display-4 text-muted mb-3"></i>
+                    <h5 class="text-muted fw-semibold">Aucune pièce jointe</h5>
+                    <p class="text-muted">Aucun fichier n'a été joint à cette sanction.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
+
+<style>
+.attachment-container {
+  min-height: 400px;
+  background: #f8f9fa;
+}
+
+.attachment-content {
+  min-height: 350px;
+}
+
+.avatar-img {
+  border: 2px solid #dee2e6;
+}
+
+.progress {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.card {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+
+.right-column-content {
+  padding-right: 15px;
+}
+
+.right-column-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.right-column-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.right-column-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.right-column-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+</style>

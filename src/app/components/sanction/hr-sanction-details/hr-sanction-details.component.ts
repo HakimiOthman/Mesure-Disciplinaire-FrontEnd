@@ -1,135 +1,264 @@
-import { Component } from '@angular/core';
-import { SanctionService } from 'src/app/services/sanction.service';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Observable, Subject, combineLatest, of } from 'rxjs';
+import { map, takeUntil, catchError, finalize } from 'rxjs/operators';
+import { SanctionService } from 'src/app/services/sanction.service';
 import { GlobalDataService } from 'src/app/services/global-data.service';
-import { Observable, map } from 'rxjs';
+
+// Define interfaces for better type safety
+interface SanctionData {
+  sanctionId: number;
+  employeeId: string;
+}
+
+interface AttachmentFile {
+  path: string;
+  type: 'img' | 'video' | 'pdf' | 'doc' | 'xls' | 'other';
+}
+
+interface MarkerInfo {
+  icon: string;
+  color: string;
+}
+
+interface SanctionStats {
+  validated: number;
+  cancelled: number;
+  pending: number;
+}
+
+interface SanctionStatus {
+  status: boolean | null;
+  date: string;
+  note?: string;
+  validator?: any;
+  sanctionId: number;
+  sanctionTitle: string;
+  description?: string;
+}
 
 @Component({
   selector: 'app-hr-sanction-details',
   templateUrl: './hr-sanction-details.component.html',
   styleUrls: ['./hr-sanction-details.component.css']
 })
-export class HrSanctionDetailsComponent {
-
-  sanction: any;
-  products: any = ['test', 'test2', 'test3'];
-  baseUrl: string = 'https://localhost:7155/';
-  id?: number;
-  employeeId?: string;
+export class HrSanctionDetailsComponent implements OnInit, OnDestroy {
+  // Properties with proper typing
+  sanction: any = null;
   employeeSanctions: any[] = [];
+  attachments: AttachmentFile[] = [];
+  allStatuses: SanctionStatus[] = [];
+  
+  // Configuration
+  readonly baseUrl: string = 'https://localhost:7155/';
+  
+  // Loading states
+  isLoadingSanction = false;
+  isLoadingEmployeeSanctions = false;
+  
+  // Component state
+  private id?: number;
+  private employeeId?: string;
+  private destroy$ = new Subject<void>();
 
-  attachments: any[] = [];
+  // File type mapping for better maintainability
+  private readonly fileTypeMap: Record<string, AttachmentFile['type']> = {
+    '.mp4': 'video',
+    '.pdf': 'pdf',
+    '.doc': 'doc',
+    '.docx': 'doc',
+    '.xls': 'xls',
+    '.xlsx': 'xls',
+    '.csv': 'xls',
+    '.jpg': 'img',
+    '.png': 'img',
+    '.jpeg': 'img',
+    '.gif': 'img'
+  };
 
+  // Status marker configuration
+  private readonly statusMarkers: Record<string, MarkerInfo> = {
+    'true': { icon: 'ti ti-check', color: '#28b463' },
+    'false': { icon: 'ti ti-x', color: '#f44336' },
+    'null': { icon: 'ti ti-line-dashed', color: '#ffc107' }
+  };
 
-  constructor(private route: ActivatedRoute, private sanctionService: SanctionService, private globalDataService: GlobalDataService) {
+  constructor(
+    private route: ActivatedRoute,
+    private sanctionService: SanctionService,
+    private globalDataService: GlobalDataService
+  ) {}
 
+  ngOnInit(): void {
+    this.initializeComponent();
   }
-  ngOnInit() {
-    this.extractSanctionData().subscribe((data: { sanctionId: number, employeeId: string }) => {
-      this.id = data.sanctionId;
-      this.employeeId = data.employeeId;
-      console.log("Id  ====== ", this.id);
-      console.log("EmployeeId  ====== ", this.employeeId);
-      this.loadSanction(this.id);
-      this.getSanctionsByEmployeeId(this.employeeId);
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private initializeComponent(): void {
+    this.extractSanctionData()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Error extracting sanction data:', error);
+          return of({ sanctionId: 0, employeeId: '' });
+        })
+      )
+      .subscribe(data => {
+        this.id = data.sanctionId;
+        this.employeeId = data.employeeId;
+        
+        if (this.id && this.employeeId) {
+          this.loadComponentData();
+        }
+      });
+  }
+
+  private loadComponentData(): void {
+    if (!this.id || !this.employeeId) return;
+
+    // Load both sanctions and employee sanctions in parallel
+    combineLatest([
+      this.loadSanction(this.id),
+      this.getSanctionsByEmployeeId(this.employeeId)
+    ])
+    .pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.isLoadingSanction = false;
+        this.isLoadingEmployeeSanctions = false;
+      })
+    )
+    .subscribe({
+      next: ([sanction, employeeSanctions]) => {
+        this.sanction = sanction;
+        this.employeeSanctions = employeeSanctions;
+        this.processAttachments();
+        this.processAllStatuses();
+      },
+      error: error => {
+        console.error('Error loading component data:', error);
+      }
     });
   }
 
-
-  extractSanctionData(): Observable<{ sanctionId: number, employeeId: string }> {
+  private extractSanctionData(): Observable<SanctionData> {
     return this.globalDataService.currentData.pipe(
       map((data: any) => ({
-        sanctionId: data.sanctionId || 0,
-        employeeId: data.employeeId || ''
+        sanctionId: data?.sanctionId || 0,
+        employeeId: data?.employeeId || ''
       }))
     );
   }
-  getSanctionsByEmployeeId(id: string) {
-    this.sanctionService.getSanctionsByEmployeeId(id).subscribe({
-      next: (sanctions) => {
-        this.employeeSanctions = sanctions;
-        console.log('Sanctions for employee:', sanctions);
-      },
-      error: (err) => {
-        console.error('Error fetching sanctions for employee:', err);
-      }
-    });
+
+  private loadSanction(id: number): Observable<any> {
+    this.isLoadingSanction = true;
+    return this.sanctionService.getSanctionRequestById(id).pipe(
+      catchError(error => {
+        console.error('Error loading sanction:', error);
+        return of(null);
+      })
+    );
   }
 
-
-
-  loadSanction(id: number) {
-    this.sanctionService.getSanctionRequestById(id).subscribe((sanctionDetails: any) => {
-      this.sanction = sanctionDetails;
-      this.allStatuses = this.employeeSanctions.flatMap(s =>
-        (s.statuses || []).map((st: any) => ({ ...st, sanctionId: s.id }))
-      );
-
-      console.log("Sanction ========== ", this.sanction);
-      this.attachments = sanctionDetails.attachments.split('||')
-        .filter((path: string) => path.trim() !== "")
-        .map((path: string) => {
-          var fileType = path.endsWith('.mp4') ? 'video' : 'img';
-          if (path.endsWith('.mp4')) {
-            fileType = 'video';
-          } else if (path.endsWith('.pdf')) {
-            fileType = 'pdf';
-          } else if (path.endsWith('.doc') || path.endsWith('.docx')) {
-            fileType = 'doc';
-          } else if (path.endsWith('.xls') || path.endsWith('.xlsx') || path.endsWith('.csv')) {
-            fileType = 'xls';
-          } else if (path.endsWith('.jpg') || path.endsWith('.png') || path.endsWith('.jpeg') || path.endsWith('.gif')) {
-            fileType = 'img';
-          } else {
-            fileType = 'other';
-          }
-          return { path, type: fileType };
-        });
-    });
+  private getSanctionsByEmployeeId(employeeId: string): Observable<any[]> {
+    this.isLoadingEmployeeSanctions = true;
+    return this.sanctionService.getSanctionsByEmployeeId(employeeId).pipe(
+      catchError(error => {
+        console.error('Error fetching sanctions for employee:', error);
+        return of([]);
+      })
+    );
   }
-  allStatuses: any[] = [];
 
-  loadAllSanctionStatuses() {
+  private processAttachments(): void {
+    if (!this.sanction?.attachments) {
+      this.attachments = [];
+      return;
+    }
+
+    this.attachments = this.sanction.attachments
+      .split('||')
+      .filter((path: string) => path.trim() !== '')
+      .map((path: string) => ({
+        path: path.trim(),
+        type: this.determineFileType(path)
+      }));
+  }
+
+  private determineFileType(filePath: string): AttachmentFile['type'] {
+    const extension = this.getFileExtension(filePath);
+    return this.fileTypeMap[extension] || 'other';
+  }
+
+  private getFileExtension(filePath: string): string {
+    const lastDotIndex = filePath.lastIndexOf('.');
+    return lastDotIndex !== -1 ? filePath.substring(lastDotIndex).toLowerCase() : '';
+  }
+
+  private processAllStatuses(): void {
     this.allStatuses = this.employeeSanctions
-      .flatMap(s => s.statuses || []) // avoid null reference
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()); // optional: sort by date
+      .map(sanction => ({
+        status: this.determineSanctionStatus(sanction.validate, sanction.isCancelled),
+        date: sanction.request_Date || sanction.createdAt || new Date().toISOString(),
+        sanctionId: sanction.id,
+        sanctionTitle: sanction.fault?.title || 'Sanction',
+        description: sanction.description,
+        validator: sanction.requester // or whatever field contains the person who handled it
+      }))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // Sort by newest first
   }
 
-  // customize markers by status : 
-  getMarkerInfo(status: any): { icon: string, color: string } {
-    switch (status) {
-      case true:
-        return { icon: 'ti ti-check', color: '#28b463' };
-      case false:
-        return { icon: 'ti ti-x', color: '#f44336' };
-      default:
-        return { icon: 'ti ti-line-dashed', color: '#ffc107' };
+  private determineSanctionStatus(validate: boolean, isCancelled: boolean): boolean | null {
+    if (validate && !isCancelled) {
+      return true; // Validated
+    } else if (!validate && isCancelled) {
+      return false; // Cancelled/Refused
+    } else {
+      return null; // Pending
     }
   }
-  getSanctionStats(sanctions: any[]): { validated: number; cancelled: number; pending: number } {
-    let validated = 0;
-    let cancelled = 0;
-    let pending = 0;
 
-    for (const s of sanctions) {
-      if (s.validate && !s.isCancelled) {
-        validated++;
-      } else if (!s.validate && s.isCancelled) {
-        cancelled++;
+  // Public methods for template
+  getMarkerInfo(status: boolean | null): MarkerInfo {
+    const key = status === null ? 'null' : status.toString();
+    return this.statusMarkers[key] || this.statusMarkers['null'];
+  }
+
+  getSanctionStats(sanctions: any[]): SanctionStats {
+    return sanctions.reduce((stats, sanction) => {
+      if (sanction.validate && !sanction.isCancelled) {
+        stats.validated++;
+      } else if (!sanction.validate && sanction.isCancelled) {
+        stats.cancelled++;
       } else {
-        pending++;
+        stats.pending++;
       }
-    }
-
-    return { validated, cancelled, pending };
+      return stats;
+    }, { validated: 0, cancelled: 0, pending: 0 });
   }
 
-  // getStatistics(statuses: any[]): { missed: number, accepted: number, refused: number } {
-  //   const m = statuses.filter(item => item.status === null).length;
-  //   const a = statuses.filter(item => item.status === true).length;
-  //   const r = statuses.filter(item => item.status === false).length;
-  //   return { missed: m, accepted: a, refused: r }
-  // }
+  getFullImageUrl(path: string): string {
+    return `${this.baseUrl}${path}`;
+  }
 
+  getDefaultProfileImage(): string {
+    return `${this.baseUrl}Profiles/user-1.jpg`;
+  }
+
+  // Utility methods
+  hasAttachments(): boolean {
+    return this.attachments.length > 0;
+  }
+
+  hasStatuses(): boolean {
+    return this.allStatuses.length > 0;
+  }
+
+  isLoading(): boolean {
+    return this.isLoadingSanction || this.isLoadingEmployeeSanctions;
+  }
 }

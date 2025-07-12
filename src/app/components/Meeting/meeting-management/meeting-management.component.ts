@@ -354,6 +354,8 @@ export class MeetingManagementComponent {
       // }
 
       alert("✅ All selected actions completed.");
+      this.router.navigate(['dashboard/meeting-management/']);
+
     }
 
 

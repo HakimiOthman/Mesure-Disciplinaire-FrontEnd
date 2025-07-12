@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { EmployeeService } from 'src/app/services/employee.service';
 import { GlobalDataService } from 'src/app/services/global-data.service';
 import { SanctionService } from 'src/app/services/sanction.service';
+
 @Component({
   selector: 'app-employee-new-status',
   templateUrl: './employee-new-status.component.html',
@@ -22,7 +23,13 @@ export class EmployeeNewStatusComponent {
   time: Date | undefined;
   decision? : string;
   
-    constructor(private route: ActivatedRoute, private sanctionService: SanctionService, private employeeService: EmployeeService, private globalDataService: GlobalDataService, private messageService: MessageService) {
+    constructor(
+      private route: ActivatedRoute, 
+      private sanctionService: SanctionService, 
+      private employeeService: EmployeeService, 
+      private globalDataService: GlobalDataService, 
+      private messageService: MessageService
+    ) {
         this.steps = [
             { label: 'avertissement',status: 'Avertissment', icon: 'ti ti-flag' },
             { label: 'blame1',status: '1er blame', icon: 'ti ti-number-1' },
@@ -35,43 +42,60 @@ export class EmployeeNewStatusComponent {
     }
 
     ngOnInit() {
-
+      console.log("EmployeeNewStatusComponent: ngOnInit called");
+      
       this.globalDataService.currentData.subscribe((data: any) => {
-        if (data.userId) {
-          this.getEmployee(data.userId).subscribe((employee: any) => {
+        console.log("EmployeeNewStatusComponent: Received data from GlobalDataService:", data);
+        
+        // Fix: Check for employeeId instead of userId
+        if (data.employeeId) {
+          console.log("EmployeeNewStatusComponent: Getting employee data for:", data.employeeId);
+          this.getEmployee(data.employeeId).subscribe((employee: any) => {
+            console.log("EmployeeNewStatusComponent: Employee data received:", employee);
             this.employee = employee;
           });
-          // this.getSanction(data.userId).subscribe((sanctions: any) => {
-          //   this.sanctions = sanctions;
-          //   console.log("sanctions : ", sanctions)
-          // });
+          
+          // Also get sanctions for this employee
+          this.getSanction(data.employeeId).subscribe((sanctions: any) => {
+            console.log("EmployeeNewStatusComponent: Sanctions received:", sanctions);
+            this.sanctions = sanctions;
+          });
+        } else {
+          console.log("EmployeeNewStatusComponent: No employeeId found in data");
         }
-        // if(data.decision)
-        //  {
-        //   let decision = this.steps.find(s => s.label == data.decision)
-        //   this.decision = decision
-        // }
+        
+        // Handle existing decision
+        if(data.decision) {
+          console.log("EmployeeNewStatusComponent: Setting decision:", data.decision);
+          let decision = this.steps.find(s => s.label == data.decision);
+          this.decision = decision;
+        }
       });
     }
 
-    getEmployee(userId: string): Observable<any> {
-      return this.employeeService.getEmployeeWithStatistics(userId);
+    getEmployee(employeeId: string): Observable<any> {
+      return this.employeeService.getEmployeeWithStatistics(employeeId);
     }
-    getSanction(userId: string): Observable<any> {
-      return this.sanctionService.getCurrentSanctions(userId);
+    
+    getSanction(employeeId: string): Observable<any> {
+      return this.sanctionService.getCurrentSanctions(employeeId);
     }
     
     selectEntry(entry: any) {
-      // console.log("is : " +  entry.status.toLowerCase() + " existes ? " + this.isStatusExistes(entry.label));
+      console.log("EmployeeNewStatusComponent: Entry selected:", entry);
+      
       if(! this.isStatusExistes(entry.label)){
         this.getFault(entry.label);
         this.selectedEntry = entry;
+        console.log("EmployeeNewStatusComponent: Selected entry set to:", this.selectedEntry);
       }
-      if( entry.label == 'ep')
-        this.schedualVisible = true
+      
+      if( entry.label == 'ep') {
+        console.log("EmployeeNewStatusComponent: Opening EP schedule dialog");
+        this.schedualVisible = true;
+      }
 
       this.globalDataService.updateDecision(entry.label);
-
     }
 
     isStatusExistes(status: string){
@@ -107,7 +131,6 @@ export class EmployeeNewStatusComponent {
     ) {
         yearsDifference--;
     }
-    //console.log("yearsDifference", yearsDifference);
       return yearsDifference;
     }
 
@@ -118,16 +141,16 @@ export class EmployeeNewStatusComponent {
         combinedDate.setMinutes(this.time.getMinutes());
         combinedDate.setSeconds(this.time.getSeconds());
         combinedDate.setMilliseconds(this.time.getMilliseconds());
-        console.log("combinedDate", combinedDate);
+        console.log("EmployeeNewStatusComponent: Combined date created:", combinedDate);
         this.globalDataService.updatePvDate(combinedDate);
         this.schedualVisible = false; 
       }
-      else
-      {
-        this.messageService.add({ severity: 'error', summary: 'Champs non remplis', detail: "Vous devez remplir la date et l'heure" });
-
+      else {
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: 'Champs non remplis', 
+          detail: "Vous devez remplir la date et l'heure" 
+        });
       }
     }
-
-    
 }

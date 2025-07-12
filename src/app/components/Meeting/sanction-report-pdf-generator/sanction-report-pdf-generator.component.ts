@@ -68,20 +68,49 @@ export class SanctionReportPdfGeneratorComponent {
   }
 
   async generatePdf() {
-    const contentElement = this.pdfContents.toArray()[this.activeSlideIndex]?.nativeElement;
-    if (!contentElement) {
+    const pdfContentsArray = this.pdfContents.toArray();
+
+    if (pdfContentsArray.length === 0) {
       alert('Contenu PDF introuvable');
       return;
     }
+
     try {
-      const canvas = await html2canvas(contentElement, { scale: 2 });
-      const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgProps = pdf.getImageProperties(imgData);
       const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+      // Loop through all pages
+      for (let i = 0; i < pdfContentsArray.length; i++) {
+        const contentElement = pdfContentsArray[i]?.nativeElement;
+
+        if (!contentElement) {
+          console.warn(`Page ${i + 1} content not found`);
+          continue;
+        }
+
+        // Generate canvas for current page
+        const canvas = await html2canvas(contentElement, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+        // Add new page if not the first page
+        if (i > 0) {
+          pdf.addPage();
+        }
+
+        // Add image to current page
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      }
+
+      // Save the PDF
       pdf.save(`${this.employee?.id || 'report'}-${this.decision || 'decision'}.pdf`);
+
     } catch (error) {
       console.error('Error generating PDF:', error);
       alert('Erreur lors de la génération du PDF');
